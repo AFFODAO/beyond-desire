@@ -1,0 +1,604 @@
+{
+    "quests":  [
+                   {
+                       "id":  "main_city_welcome",
+                       "quest_type":  "main",
+                       "title":  "A Place in the Neighborhood",
+                       "description":  "Learn your way around the city and visit the local market.",
+                       "related_character_id":  "",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "visit_market",
+                                              "description":  "Visit the neighborhood market",
+                                              "event_type":  "visit_location",
+                                              "target":  "shop",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  15,
+                                       "items":  {
+                                                     "city_map":  1
+                                                 },
+                                       "relationship_rewards":  {
+
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Neighborhood Bulletin",
+                                                     "line":  "The market is a good place to start. People here are happy to point you toward the rest of town.",
+                                                     "flag":  "market_visited"
+                                                 },
+                       "event_unlocks":  [
+                                             "yuna_tea_conversation"
+                                         ],
+                       "location_unlocks":  [
+                                                "park"
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "explore_city_park",
+                       "quest_type":  "exploration",
+                       "title":  "A Quiet Place",
+                       "description":  "Take a walk through the neighborhood park.",
+                       "related_character_id":  "",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "main_city_welcome"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "visit_park",
+                                              "description":  "Visit the park",
+                                              "event_type":  "visit_location",
+                                              "target":  "park",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  8,
+                                       "items":  {
+                                                     "postcard":  1
+                                                 },
+                                       "relationship_rewards":  {
+
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Neighborhood Bulletin",
+                                                     "line":  "The park is a favorite meeting place for the people who live nearby.",
+                                                     "flag":  "park_explored"
+                                                 },
+                       "event_unlocks":  [
+
+                                         ],
+                       "location_unlocks":  [
+                                                "beach"
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "side_first_shift",
+                       "quest_type":  "side",
+                       "title":  "A Few Hours\u0027 Work",
+                       "description":  "Pick up a part-time shift at a local business.",
+                       "related_character_id":  "",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "work_once",
+                                              "description":  "Complete one part-time shift",
+                                              "event_type":  "work_shift",
+                                              "target":  "any",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  12,
+                                       "items":  {
+                                                     "volunteer_badge":  1
+                                                 },
+                                       "relationship_rewards":  {
+
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Shopkeeper",
+                                                     "line":  "Thanks for your help today. Come by again if you have time.",
+                                                     "flag":  "first_shift_complete"
+                                                 },
+                       "event_unlocks":  [
+
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "yuna_intro",
+                       "quest_type":  "heroine_introduction",
+                       "title":  "A Familiar Face at the Café",
+                       "description":  "Introduce yourself to Yuna at the café.",
+                       "related_character_id":  "yuna",
+                       "auto_accept":  true,
+                       "required_quest_ids":  [
+
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "meet_yuna",
+                                              "description":  "Meet Yuna",
+                                              "event_type":  "meet_heroine",
+                                              "target":  "yuna",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  5,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "trust":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Yuna",
+                                                     "line":  "It was nice meeting you. I hope we run into each other again.",
+                                                     "flag":  "yuna_introduction_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "yuna_tea_conversation"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+                                               "yuna"
+                                           ]
+                   },
+                   {
+                       "id":  "yuna_assistance",
+                       "quest_type":  "heroine_assistance",
+                       "title":  "Yuna\u0027s Favorite Tea",
+                       "description":  "Bring Yuna the jasmine tea she enjoys.",
+                       "related_character_id":  "yuna",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "yuna_intro"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "gift_yuna_tea",
+                                              "description":  "Give Yuna jasmine tea",
+                                              "event_type":  "give_gift",
+                                              "target":  "jasmine_tea",
+                                              "heroine_id":  "yuna",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  8,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "affection":  2,
+                                                                    "trust":  2
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Yuna",
+                                                     "line":  "Thank you for remembering what I like. It means a lot.",
+                                                     "flag":  "yuna_assistance_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "yuna_shared_activity"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "yuna_relationship",
+                       "quest_type":  "relationship",
+                       "title":  "A Deeper Friendship",
+                       "description":  "Build trust with Yuna and reach the Friend relationship stage.",
+                       "related_character_id":  "yuna",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "yuna_assistance"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "yuna_friendship",
+                                              "description":  "Reach Friend with Yuna",
+                                              "event_type":  "relationship_stage",
+                                              "target":  "Friend",
+                                              "heroine_id":  "yuna",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  10,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "affection":  2,
+                                                                    "loyalty":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Yuna",
+                                                     "line":  "I\u0027m glad we have become such good friends.",
+                                                     "flag":  "yuna_relationship_quest_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "yuna_evening_date"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "reina_intro",
+                       "quest_type":  "heroine_introduction",
+                       "title":  "A Visit to the Florist",
+                       "description":  "Introduce yourself to Reina at the flower shop or nearby park.",
+                       "related_character_id":  "reina",
+                       "auto_accept":  true,
+                       "required_quest_ids":  [
+
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "meet_reina",
+                                              "description":  "Meet Reina",
+                                              "event_type":  "meet_heroine",
+                                              "target":  "reina",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  5,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "trust":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Reina",
+                                                     "line":  "It was a pleasant conversation. I hope we meet again.",
+                                                     "flag":  "reina_introduction_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "reina_white_lily_meeting"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+                                               "reina"
+                                           ]
+                   },
+                   {
+                       "id":  "reina_assistance",
+                       "quest_type":  "heroine_assistance",
+                       "title":  "A White Lily for Reina",
+                       "description":  "Bring Reina a white lily from the florist.",
+                       "related_character_id":  "reina",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "reina_intro"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "gift_reina_lily",
+                                              "description":  "Give Reina a white lily",
+                                              "event_type":  "give_gift",
+                                              "target":  "white_lily",
+                                              "heroine_id":  "reina",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  8,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "affection":  2,
+                                                                    "trust":  2
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Reina",
+                                                     "line":  "You chose a lovely flower. Thank you for thinking of me.",
+                                                     "flag":  "reina_assistance_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "reina_garden_activity"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "reina_relationship",
+                       "quest_type":  "relationship",
+                       "title":  "A Trusted Companion",
+                       "description":  "Build trust with Reina and reach the Friend relationship stage.",
+                       "related_character_id":  "reina",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "reina_assistance"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "reina_friendship",
+                                              "description":  "Reach Friend with Reina",
+                                              "event_type":  "relationship_stage",
+                                              "target":  "Friend",
+                                              "heroine_id":  "reina",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  10,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "affection":  2,
+                                                                    "loyalty":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Reina",
+                                                     "line":  "Trust takes time. I am glad we have built it together.",
+                                                     "flag":  "reina_relationship_quest_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "reina_garden_date"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "akira_intro",
+                       "quest_type":  "heroine_introduction",
+                       "title":  "A Guide to the Neighborhood",
+                       "description":  "Meet Akira and learn a little about the neighborhood.",
+                       "related_character_id":  "akira",
+                       "auto_accept":  true,
+                       "required_quest_ids":  [
+
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "meet_akira",
+                                              "description":  "Meet Akira",
+                                              "event_type":  "meet_heroine",
+                                              "target":  "akira",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  5,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "trust":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Akira",
+                                                     "line":  "Nice meeting you! I\u0027ll show you around sometime.",
+                                                     "flag":  "akira_introduction_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "akira_park_walk"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+                                               "akira"
+                                           ]
+                   },
+                   {
+                       "id":  "akira_assistance",
+                       "quest_type":  "heroine_assistance",
+                       "title":  "Akira\u0027s Usual Order",
+                       "description":  "Bring Akira an iced coffee from the neighborhood market.",
+                       "related_character_id":  "akira",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "akira_intro"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "gift_akira_coffee",
+                                              "description":  "Give Akira an iced coffee",
+                                              "event_type":  "give_gift",
+                                              "target":  "iced_coffee",
+                                              "heroine_id":  "akira",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  8,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "affection":  2,
+                                                                    "trust":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Akira",
+                                                     "line":  "You remembered my favorite! Let\u0027s take a walk after work.",
+                                                     "flag":  "akira_assistance_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "akira_shared_activity"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   },
+                   {
+                       "id":  "akira_relationship",
+                       "quest_type":  "relationship",
+                       "title":  "An Old Friend",
+                       "description":  "Spend time with Akira and reach the Friend relationship stage.",
+                       "related_character_id":  "akira",
+                       "auto_accept":  false,
+                       "required_quest_ids":  [
+                                                  "akira_assistance"
+                                              ],
+                       "required_flags":  [
+
+                                          ],
+                       "objectives":  [
+                                          {
+                                              "id":  "akira_friendship",
+                                              "description":  "Reach Friend with Akira",
+                                              "event_type":  "relationship_stage",
+                                              "target":  "Friend",
+                                              "heroine_id":  "akira",
+                                              "required_count":  1
+                                          }
+                                      ],
+                       "completion_conditions":  {
+                                                     "all_objectives":  true
+                                                 },
+                       "rewards":  {
+                                       "money":  10,
+                                       "items":  {
+
+                                                 },
+                                       "relationship_rewards":  {
+                                                                    "affection":  2,
+                                                                    "loyalty":  1
+                                                                }
+                                   },
+                       "dialogue_consequences":  {
+                                                     "speaker":  "Akira",
+                                                     "line":  "We\u0027re friends now. That makes exploring the city even better.",
+                                                     "flag":  "akira_relationship_quest_complete"
+                                                 },
+                       "event_unlocks":  [
+                                             "akira_evening_date"
+                                         ],
+                       "location_unlocks":  [
+
+                                            ],
+                       "gallery_unlocks":  [
+
+                                           ]
+                   }
+               ]
+}

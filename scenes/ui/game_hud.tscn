@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/game_hud.gd" id="1_hud"]
+
+[node name="GameHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Prompt" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 328.0
+offset_bottom = 352.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 52.0
+offset_right = 250.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 10
+text = "Dia 1 · 08:00 · Manhã"
+
+[node name="Controls" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 342.0
+offset_bottom = 46.0
+theme_override_font_sizes/font_size = 10
+text = "WASD mover · Shift correr · E interagir · Esc pausar\nI inventário · J missões · H relações · M mapa"

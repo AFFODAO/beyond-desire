@@ -1,0 +1,60 @@
+{
+  "id": "akira",
+  "name": "Akira",
+  "age": 24,
+  "personality": "Extrovertida, espirituosa e direta; costuma incluir todo mundo nas conversas.",
+  "biography": "Akira cresceu no bairro e conhece atalhos, comerciantes e histórias de quase todas as ruas. Trabalha no mercado durante o dia e gosta de caminhar pela praça depois do expediente.",
+  "likes": ["Café gelado", "Música ao vivo", "Passeios pela cidade"],
+  "dislikes": ["Promessas vazias", "Acordar antes do sol"],
+  "current_location": "Casa da Akira",
+  "home_position": [1162, 680],
+  "daily_schedule": [
+    {"from": 0, "to": 480, "location": "Casa da Akira", "place_id": "home", "position": [1162, 680], "route": [[1220, 680]]},
+    {"from": 480, "to": 600, "location": "Praça da Cidade", "place_id": "square", "position": [584, 220], "route": [[1220, 680], [1220, 480], [650, 480], [650, 258], [584, 240]]},
+    {"from": 600, "to": 900, "location": "Mercado do Bairro", "place_id": "shop", "position": [795, 258], "route": [[650, 258], [795, 258]]},
+    {"from": 900, "to": 1140, "location": "Parque", "place_id": "park", "position": [1008, 390], "route": [[650, 258], [650, 390], [1008, 390]]},
+    {"from": 1140, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [584, 220], "route": [[650, 258], [584, 240]]},
+    {"from": 1260, "to": 1440, "location": "Casa da Akira", "place_id": "home", "position": [1162, 680], "route": [[650, 480], [1220, 480], [1220, 680]]}
+  ],
+  "relationship_variables": {"love": 0, "affection": 0, "trust": 0, "attraction": 0, "intimacy": 0, "corruption": 0, "loyalty": 0, "jealousy": 0, "familiarity": 0},
+  "action_reactions": {"gift": {"familiarity": 1}, "shared_activity": {"affection": 3, "trust": 3, "familiarity": 4}, "date": {"love": 4, "attraction": 5, "affection": 4, "trust": 2, "intimacy": 1}, "important_decision": {"trust": 5, "loyalty": 4}, "story_conflict": {"trust": -4, "loyalty": -5, "jealousy": 2, "corruption": 3}, "honest_confession": {"trust": 4, "loyalty": 2, "corruption": -2}},
+  "gift_reactions": {"iced_coffee": {"love": 2, "affection": 8, "attraction": 3, "familiarity": 2}, "jasmine_tea": {"affection": 1}, "white_lily": {"affection": 1}, "concert_ticket": {"affection": 7, "attraction": 4, "familiarity": 2}, "empty_promise": {"trust": -8, "loyalty": -6, "jealousy": 2}},
+  "gift_dialogue": {"iced_coffee": "Você lembrou do meu pedido! Isso vale um passeio comigo depois do expediente.", "concert_ticket": "Música ao vivo? Você sabe me convencer a sair de casa.", "empty_promise": "Prefiro um não sincero a uma promessa que você não pretende cumprir."},
+  "dialogue_data": {
+    "first_meeting": {
+      "lines": ["Oi! Você é a pessoa que acabou de se mudar, né? Eu sou a Akira. Se precisar de um guia, conheço cada canto daqui.", "E não precisa pagar em café. Por enquanto, pelo menos."],
+      "choices": [
+        {"id":"accept_walk", "text":"Aceitar um passeio pela praça", "response":"Fechado! Vamos pela rua das árvores. É mais bonita no fim da tarde.", "affection":1, "trust":1, "set_flag":"akira_walk_invited"},
+        {"id":"ask_market", "text":"Perguntar sobre o mercado", "response":"Fica logo adiante. Eu trabalho lá durante o dia; se passar, dá um oi.", "affection":0, "trust":1, "set_flag":"akira_market_known"}
+      ]
+    },
+    "morning_repeat": {
+      "lines": ["Bom dia! Já descobriu algum atalho novo? A cidade fica mais tranquila antes do almoço."],
+      "choices": [
+        {"id":"morning_market", "text":"Perguntar o que está aberto pela manhã", "response":"O mercado já está funcionando. Posso te mostrar o caminho quando quiser.", "relationship_deltas":{"trust":2,"familiarity":1}, "time_from":360,"time_to":600},
+        {"id":"morning_walk", "text":"Combinar um passeio para mais tarde", "response":"Me encontra no parque depois do trabalho. Vou guardar um tempinho para isso.", "requires_flag":"akira_walk_invited", "relationship_deltas":{"affection":1,"trust":1}}
+      ]
+    },
+    "evening_repeat": {
+      "lines": ["A luz do fim de tarde deixa o parque com outra cara. Bom te encontrar por aqui."],
+      "choices": [
+        {"id":"evening_stroll", "text":"Caminhar mais um pouco", "response":"Vamos até a alameda das árvores. O caminho é melhor acompanhado.", "requires_stage":"Friend", "relationship_deltas":{"affection":2,"trust":1}},
+        {"id":"evening_news", "text":"Perguntar se aconteceu algo no bairro", "response":"Ouvi dizer que vão organizar música na praça. Depois te conto os detalhes.", "relationship_deltas":{"familiarity":1,"trust":1}},
+        {"id":"honest_talk","text":"Dizer com franqueza que algo incomodou","response":"Obrigada por falar diretamente. Prefiro que possamos conversar assim.","action_id":"honest_confession"},
+        {"id":"avoid_talk","text":"Dizer que está tudo bem, mesmo sem estar","response":"Tudo bem. Se mudar de ideia, podemos conversar com calma.","action_id":"story_conflict"}
+      ]
+    },
+    "repeat": {
+      "lines": ["Ei, que bom te ver de novo! Como estão indo as explorações?"],
+      "choices": [
+        {"id":"tell_good", "text":"Já estou conhecendo o bairro", "response":"Sabia que você pegaria o jeito rapidinho.", "affection":1, "trust":0},
+        {"id":"ask_news", "text":"Perguntar se há novidades", "response":"Sempre tem alguma coisa acontecendo. A praça é o melhor lugar para descobrir.", "affection":0, "trust":1},
+        {"id":"invite_date", "text":"Convidá-la para um encontro no parque", "response":"Gosto da ideia. Vamos escolher um horário em que nenhuma de nós precise correr.", "action_id":"important_decision", "relationship_deltas":{"affection":2,"trust":2,"attraction":2}, "set_flag":"akira_date_invited", "requires_stage":"Close Friend"}
+      ]
+    }
+  },
+  "quest_data": [{"id":"akira_city_walk", "title":"Um passeio pelo bairro", "description":"Converse com Akira novamente na praça depois do primeiro encontro.", "requires_flag":"akira_walk_invited", "completion_flag":"akira_city_walk_done"}],
+  "event_flags": {"first_meeting": false},
+  "portrait_texture_path": "res://assets/heroines/akira.jpg",
+  "world_sprite_path": "res://scenes/characters/heroines/akira_world_sprite.tscn"
+}

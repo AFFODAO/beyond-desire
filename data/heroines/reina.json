@@ -1,0 +1,60 @@
+{
+  "id": "reina",
+  "name": "Reina",
+  "age": 25,
+  "personality": "Elegante, reservada e perspicaz; prefere ouvir antes de revelar o que pensa.",
+  "biography": "Reina mora nas casas ao sul do parque e trabalha na floricultura. Ela aprecia arranjos delicados, música clássica e a tranquilidade do jardim no começo da manhã.",
+  "likes": ["Flores brancas", "Música clássica", "Chá preto"],
+  "dislikes": ["Grosseria", "Barulho sem propósito"],
+  "current_location": "Casa da Reina",
+  "home_position": [1082, 680],
+  "daily_schedule": [
+    {"from": 0, "to": 420, "location": "Casa da Reina", "place_id": "home", "position": [1082, 680], "route": [[1220, 680]]},
+    {"from": 420, "to": 540, "location": "Praça da Cidade", "place_id": "square", "position": [560, 220], "route": [[1220, 680], [1220, 480], [650, 480], [650, 258], [560, 240]]},
+    {"from": 540, "to": 780, "location": "Floricultura", "place_id": "florist", "position": [1070, 258], "route": [[650, 258], [900, 258], [1070, 258]]},
+    {"from": 780, "to": 1080, "location": "Parque", "place_id": "park", "position": [1060, 414], "route": [[1008, 258], [1008, 390], [1060, 414]]},
+    {"from": 1080, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [560, 220], "route": [[900, 390], [650, 390], [650, 258], [560, 240]]},
+    {"from": 1260, "to": 1440, "location": "Casa da Reina", "place_id": "home", "position": [1082, 680], "route": [[650, 480], [1220, 480], [1220, 680]]}
+  ],
+  "relationship_variables": {"love": 0, "affection": 0, "trust": 0, "attraction": 0, "intimacy": 0, "corruption": 0, "loyalty": 0, "jealousy": 0, "familiarity": 0},
+  "action_reactions": {"gift": {"familiarity": 1}, "shared_activity": {"affection": 3, "trust": 5, "familiarity": 4}, "date": {"love": 4, "attraction": 3, "affection": 4, "trust": 5, "intimacy": 1}, "important_decision": {"trust": 7, "loyalty": 5}, "story_conflict": {"trust": -6, "loyalty": -5, "jealousy": 1, "corruption": 4}, "honest_confession": {"trust": 6, "loyalty": 4, "corruption": -2}},
+  "gift_reactions": {"iced_coffee": {"affection": 1}, "jasmine_tea": {"affection": 2, "trust": 2}, "white_lily": {"love": 2, "affection": 9, "trust": 3, "attraction": 2}, "concert_ticket": {"affection": -2, "trust": -1}, "empty_promise": {"trust": -9, "loyalty": -7}},
+  "gift_dialogue": {"white_lily": "Um lírio branco. Você percebeu o que costuma me chamar a atenção.", "concert_ticket": "Obrigada por pensar em mim. Prefiro uma noite tranquila a uma casa de shows.", "empty_promise": "A confiança também depende de saber que podemos falar com franqueza."},
+  "dialogue_data": {
+    "first_meeting": {
+      "lines": ["Boa tarde. Reina. Imagino que ainda esteja se familiarizando com estas ruas.", "A cidade é mais gentil quando se aprende a observá-la com atenção."],
+      "choices": [
+        {"id":"flowers", "text":"Perguntar sobre as flores", "response":"As flores brancas não pedem atenção, mas sempre a merecem. Talvez por isso eu goste tanto delas.", "affection":1, "trust":1, "set_flag":"reina_flowers_talk"},
+        {"id":"quiet", "text":"Dizer que gosta da tranquilidade do parque", "response":"Então já encontramos um ponto em comum. O parque é mais bonito quando não temos pressa.", "affection":0, "trust":1, "set_flag":"reina_park_talk"}
+      ]
+    },
+    "morning_repeat": {
+      "lines": ["Bom dia. A floricultura ainda está calma; é quando gosto de conferir cada arranjo."],
+      "choices": [
+        {"id":"morning_flowers", "text":"Perguntar como estão as flores", "response":"Algumas abriram durante a noite. Gosto de observar mudanças pequenas.", "relationship_deltas":{"trust":2,"familiarity":1}},
+        {"id":"morning_garden", "text":"Perguntar sobre o jardim", "response":"Depois do trabalho estarei no parque, cuidando de um canteiro novo.", "requires_flag":"reina_flowers_talk", "relationship_deltas":{"trust":1,"affection":1}}
+      ]
+    },
+    "evening_repeat": {
+      "lines": ["A luz está mudando. As flores parecem diferentes quando o dia termina."],
+      "choices": [
+        {"id":"evening_garden", "text":"Ficar mais um pouco no jardim", "response":"Com prazer. O silêncio também pode ser uma boa companhia.", "requires_stage":"Friend", "relationship_deltas":{"affection":1,"trust":2}},
+        {"id":"evening_talk", "text":"Conversar sobre música", "response":"Uma peça tranquila seria perfeita para este momento.", "minimum_stats":{"trust":3}, "relationship_deltas":{"trust":1,"familiarity":2}},
+        {"id":"reina_open_talk","text":"Falar com franqueza sobre uma dúvida","response":"Agradeço sua sinceridade. Conversas claras ajudam a preservar a confiança.","action_id":"honest_confession"},
+        {"id":"reina_avoid_talk","text":"Dizer que não há nada a conversar","response":"Entendo. Se quiser retomar o assunto, estarei disposta a ouvir.","action_id":"story_conflict"}
+      ]
+    },
+    "repeat": {
+      "lines": ["Você voltou. Confesso que esperava vê-lo por aqui novamente."],
+      "choices": [
+        {"id":"walk", "text":"Convidá-la para uma caminhada", "response":"Aceito. Uma caminhada curta, antes que a luz mude no jardim.", "affection":1, "trust":1},
+        {"id":"flowers", "text":"Perguntar qual flor escolheria hoje", "response":"Lírios. A simplicidade também pode ser memorável.", "affection":0, "trust":1},
+        {"id":"invite_date", "text":"Convidá-la para um encontro no jardim", "response":"Aceito. Um lugar calmo nos dará tempo para conversar de verdade.", "action_id":"important_decision", "relationship_deltas":{"affection":2,"trust":3,"attraction":1}, "set_flag":"reina_date_invited", "requires_stage":"Close Friend"}
+      ]
+    }
+  },
+  "quest_data": [{"id":"reina_white_lily", "title":"Um lírio branco", "description":"Converse com Reina sobre as flores da floricultura.", "requires_flag":"reina_flowers_talk", "completion_flag":"reina_lily_done"}],
+  "event_flags": {"first_meeting": false},
+  "portrait_texture_path": "res://assets/heroines/reina.jpg",
+  "world_sprite_path": "res://scenes/characters/heroines/reina_world_sprite.tscn"
+}

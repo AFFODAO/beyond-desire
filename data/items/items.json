@@ -1,0 +1,12 @@
+{
+  "items": [
+    {"id":"jasmine_tea", "name":"Chá de jasmim", "description":"Um chá delicado e perfumado. Yuna aprecia este presente.", "category":"gift", "price":8, "sell_price":4, "icon":"res://assets/items/icons/tea.svg", "shops":["market"], "gift":true, "quest_item":false, "consumable":false},
+    {"id":"iced_coffee", "name":"Café gelado", "description":"Café refrescante. Akira gosta de dividir um depois do trabalho.", "category":"gift", "price":6, "sell_price":3, "icon":"res://assets/items/icons/coffee.svg", "shops":["market","cafe"], "gift":true, "quest_item":false, "consumable":false},
+    {"id":"white_lily", "name":"Lírio branco", "description":"Uma flor elegante, escolhida com cuidado. Reina aprecia este presente.", "category":"gift", "price":12, "sell_price":6, "icon":"res://assets/items/icons/flower.svg", "shops":["florist"], "gift":true, "quest_item":false, "consumable":false},
+    {"id":"concert_ticket", "name":"Ingresso de show", "description":"Um convite para ouvir música ao vivo.", "category":"gift", "price":15, "sell_price":7, "icon":"res://assets/items/icons/ticket.svg", "shops":["market"], "gift":true, "quest_item":false, "consumable":false},
+    {"id":"postcard", "name":"Cartão-postal", "description":"Uma lembrança ilustrada da cidade.", "category":"gift", "price":3, "sell_price":1, "icon":"res://assets/items/icons/postcard.svg", "shops":["florist","cafe"], "gift":true, "quest_item":false, "consumable":false},
+    {"id":"fruit_snack", "name":"Lanche de frutas", "description":"Um lanche leve que recupera 10 pontos de energia.", "category":"consumable", "price":5, "sell_price":2, "icon":"res://assets/items/icons/fruit.svg", "shops":["market","cafe"], "gift":false, "quest_item":false, "consumable":true, "energy_restore":10},
+    {"id":"city_map", "name":"Mapa do bairro", "description":"Um mapa com caminhos e lugares de interesse.", "category":"quest", "price":0, "sell_price":0, "icon":"res://assets/items/icons/map.svg", "shops":[], "gift":false, "quest_item":true, "consumable":false},
+    {"id":"volunteer_badge", "name":"Broche comunitário", "description":"Um pequeno broche de agradecimento pelo trabalho voluntário.", "category":"quest", "price":0, "sell_price":0, "icon":"res://assets/items/icons/badge.svg", "shops":[], "gift":false, "quest_item":true, "consumable":false}
+  ]
+}

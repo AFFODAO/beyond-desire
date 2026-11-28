@@ -1,0 +1,286 @@
+{
+    "events":  [
+                   {
+                       "id":  "reina_white_lily_meeting",
+                       "heroine_id":  "reina",
+                       "title":  "Um lÃ­rio branco",
+                       "priority":  10,
+                       "location_ids":  [
+                                            "florist",
+                                            "shop"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "florist"
+                                                  ],
+                       "time_from":  540,
+                       "time_to":  780,
+                       "required_stage":  "Acquaintance",
+                       "required_flags":  [
+                                              "reina_flowers_talk"
+                                          ],
+                       "repeatable":  false,
+                       "completion_flag":  "reina_lily_event_done",
+                       "completion_flags":  [
+                                                "friendship_established"
+                                            ],
+                       "quest_id":  "reina_white_lily",
+                       "relationship_rewards":  {
+                                                    "love":  2,
+                                                    "affection":  6,
+                                                    "trust":  8,
+                                                    "attraction":  2,
+                                                    "loyalty":  3,
+                                                    "familiarity":  4
+                                                },
+                       "lines":  [
+                                     "Separei um lÃ­rio branco para vocÃª ver. A simplicidade dele me agrada.",
+                                     "NÃ£o costumo compartilhar o significado de cada arranjo, mas posso contar se vocÃª quiser ouvir."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "listen_to_reina",
+                                           "text":  "Ouvir sobre o significado das flores",
+                                           "response":  "Obrigada por ouvir com atenÃ§Ã£o. Ã€s vezes, um gesto delicado diz bastante.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  5,
+                                                                       "affection":  3,
+                                                                       "familiarity":  2
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "ask_about_garden",
+                                           "text":  "Perguntar sobre o jardim da cidade",
+                                           "response":  "Podemos visitÃ¡-lo depois do trabalho. Ã‰ um lugar sereno para conversar.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  4,
+                                                                       "loyalty":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "reina_intro"
+                   },
+                   {
+                       "id":  "reina_garden_activity",
+                       "heroine_id":  "reina",
+                       "title":  "Cuidar do jardim",
+                       "priority":  20,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  780,
+                       "time_to":  1080,
+                       "required_stage":  "Friend",
+                       "required_quest_flags":  [
+                                                    "reina_white_lily"
+                                                ],
+                       "repeatable":  false,
+                       "completion_flag":  "reina_garden_done",
+                       "completion_flags":  [
+                                                "close_friend_established"
+                                            ],
+                       "relationship_action":  "shared_activity",
+                       "lines":  [
+                                     "Trouxe sementes de flores nativas para cuidar de um canteiro do parque.",
+                                     "VocÃª gostaria de me ajudar? Para mim, Ã© uma forma tranquila de passar tempo junto."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "plant_together",
+                                           "text":  "Plantar as sementes com Reina",
+                                           "response":  "As primeiras folhas vÃ£o levar alguns dias. Podemos voltar para acompanhar juntas.",
+                                           "relationship_deltas":  {
+                                                                       "affection":  3,
+                                                                       "trust":  4,
+                                                                       "familiarity":  3
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "support_reina",
+                                           "text":  "Apoiar a ideia e ajudar a organizar o canteiro",
+                                           "response":  "Seu cuidado com o espaÃ§o diz muito sobre vocÃª. Fico contente por termos feito isso juntas.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  5,
+                                                                       "loyalty":  3
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "reina_assistance"
+                   },
+                   {
+                       "id":  "reina_garden_date",
+                       "heroine_id":  "reina",
+                       "title":  "Um encontro no jardim",
+                       "priority":  30,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  780,
+                       "time_to":  1080,
+                       "required_stage":  "Close Friend",
+                       "required_flags":  [
+                                              "reina_date_invited"
+                                          ],
+                       "minimum_stats":  {
+                                             "trust":  15,
+                                             "affection":  12
+                                         },
+                       "repeatable":  false,
+                       "completion_flag":  "reina_date_done",
+                       "relationship_action":  "date",
+                       "lines":  [
+                                     "Eu gostaria que hoje fosse um encontro, se isso tambÃ©m fizer sentido para vocÃª.",
+                                     "Tenho interesse em descobrir se existe algo romÃ¢ntico entre nÃ³s. Podemos conversar abertamente e seguir sÃ³ se ambas quisermos."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "accept_romance",
+                                           "text":  "Aceitar explorar esse sentimento",
+                                           "response":  "Fico feliz. A honestidade torna este momento mais especial para mim.",
+                                           "set_flag":  "romantic_interest_consented",
+                                           "relationship_deltas":  {
+                                                                       "love":  5,
+                                                                       "attraction":  4,
+                                                                       "affection":  4,
+                                                                       "trust":  5,
+                                                                       "loyalty":  3
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "keep_friendly",
+                                           "text":  "Dizer que prefere manter a amizade",
+                                           "response":  "Compreendo. Nossa amizade Ã© valiosa para mim e continua sendo uma escolha nossa.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  3,
+                                                                       "loyalty":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Dating",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "reina_relationship"
+                   },
+                   {
+                       "id":  "reina_partner_commitment",
+                       "heroine_id":  "reina",
+                       "title":  "Uma promessa compartilhada",
+                       "priority":  40,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  780,
+                       "time_to":  1080,
+                       "required_stage":  "Romantic Interest",
+                       "required_flags":  [
+                                              "romantic_interest_consented"
+                                          ],
+                       "minimum_stats":  {
+                                             "love":  12,
+                                             "trust":  20,
+                                             "loyalty":  6
+                                         },
+                       "repeatable":  false,
+                       "completion_flag":  "reina_partner_talk_done",
+                       "lines":  [
+                                     "Quero conversar com clareza sobre o que estamos construindo.",
+                                     "Se vocÃª tambÃ©m desejar, gostaria que nos comprometÃªssemos uma com a outra. VocÃª pode responder no seu tempo."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "commit",
+                                           "text":  "Assumir o compromisso com Reina",
+                                           "response":  "EntÃ£o vamos cultivar essa relaÃ§Ã£o com o mesmo cuidado que dedicamos ao jardim.",
+                                           "action_id":  "important_decision",
+                                           "set_flag":  "partner_commitment",
+                                           "relationship_deltas":  {
+                                                                       "love":  5,
+                                                                       "trust":  6,
+                                                                       "loyalty":  9
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "wait",
+                                           "text":  "Pedir mais tempo",
+                                           "response":  "Sem problema. Uma decisÃ£o importante merece tranquilidade.",
+                                           "complete_event":  false,
+                                           "relationship_deltas":  {
+                                                                       "trust":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist"
+                   },
+                   {
+                       "id":  "reina_private_evening",
+                       "heroine_id":  "reina",
+                       "title":  "A noite em silÃªncio",
+                       "priority":  50,
+                       "location_ids":  [
+                                            "heroine_reina"
+                                        ],
+                       "time_from":  1260,
+                       "time_to":  1440,
+                       "required_stage":  "Partner",
+                       "required_flags":  [
+                                              "partner_commitment"
+                                          ],
+                       "minimum_stats":  {
+                                             "love":  20,
+                                             "trust":  25
+                                         },
+                       "repeatable":  false,
+                       "presentation":  "fade_to_black",
+                       "completion_flag":  "reina_private_evening_done",
+                       "lines":  [
+                                     "Reina pergunta se vocÃª deseja ficar. Ela deixa claro que ambas podem parar a qualquer momento.",
+                                     "Com consentimento e carinho, vocÃªs deixam o restante da noite em particular."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "share_private_time",
+                                           "text":  "Ficar juntas, se ambas estiverem confortÃ¡veis",
+                                           "response":  "A noite termina com carinho e respeito pelos limites que combinaram.",
+                                           "relationship_deltas":  {
+                                                                       "intimacy":  10,
+                                                                       "love":  3,
+                                                                       "trust":  3
+                                                                   },
+                                           "set_flag":  "private_evening_shared"
+                                       },
+                                       {
+                                           "id":  "end_the_evening",
+                                           "text":  "Agradecer e encerrar a noite",
+                                           "response":  "Claro. Obrigada por falar com honestidade; podemos descansar.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  1
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Romance",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist"
+                   }
+               ]
+}

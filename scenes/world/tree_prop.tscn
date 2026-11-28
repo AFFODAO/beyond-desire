@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/tree_prop.gd" id="1_tree"]
+
+[sub_resource type="RectangleShape2D" id="TrunkShape"]
+size = Vector2(10, 12)
+
+[node name="PixelTree" type="Node2D"]
+script = ExtResource("1_tree")
+
+[node name="TrunkCollision" type="StaticBody2D" parent="."]
+position = Vector2(0, -6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TrunkCollision"]
+shape = SubResource("TrunkShape")

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#28344e"/><stop offset=".62" stop-color="#725b74"/><stop offset="1" stop-color="#d59c83"/></linearGradient><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#e6b9a5" stop-opacity=".8"/><stop offset="1" stop-color="#8b6774" stop-opacity=".7"/></linearGradient></defs>
+ <rect width="1280" height="720" fill="url(#sky)"/><circle cx="1030" cy="175" r="74" fill="#f4d7b1" opacity=".8"/>
+ <path d="M0 420 Q180 350 370 420T760 400T1280 420V720H0Z" fill="#34404f" opacity=".66"/><path d="M0 500 Q200 450 410 500T830 480T1280 510V720H0Z" fill="#282d40" opacity=".82"/>
+ <g opacity=".45" fill="#20283c"><path d="M90 236h270v304H90zM410 290h190v250H410zM885 240h260v300H885z"/><path d="M0 525h1280v195H0z"/></g>
+ <g fill="url(#glass)" opacity=".5"><path d="M120 275h75v92h-75zM240 275h75v92h-75zM444 325h50v66h-50zM930 280h80v100h-80zM1050 280h60v100h-60z"/></g>
+ <path d="M0 592 Q320 550 640 592T1280 584V720H0Z" fill="#181c2b" opacity=".83"/>
+ <rect x="32" y="32" width="370" height="70" rx="14" fill="#111827" fill-opacity=".75" stroke="#e8c8b5" stroke-opacity=".65"/>
+ <text x="54" y="62" fill="#f2d9ca" font-family="sans-serif" font-size="18" letter-spacing="3">DEVELOPMENT BACKGROUND</text><text x="54" y="86" fill="#fff" font-family="sans-serif" font-size="16">PLACEHOLDER — NOT FINAL ART</text>
+</svg>

@@ -1,0 +1,284 @@
+{
+    "events":  [
+                   {
+                       "id":  "akira_park_walk",
+                       "heroine_id":  "akira",
+                       "title":  "Um passeio no parque",
+                       "priority":  10,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  900,
+                       "time_to":  1140,
+                       "required_stage":  "Acquaintance",
+                       "required_flags":  [
+                                              "akira_walk_invited"
+                                          ],
+                       "repeatable":  false,
+                       "completion_flag":  "akira_park_walk_done",
+                       "completion_flags":  [
+                                                "friendship_established"
+                                            ],
+                       "quest_id":  "akira_city_walk",
+                       "relationship_rewards":  {
+                                                    "love":  2,
+                                                    "affection":  7,
+                                                    "trust":  6,
+                                                    "attraction":  2,
+                                                    "loyalty":  2,
+                                                    "familiarity":  5
+                                                },
+                       "lines":  [
+                                     "VocÃª veio mesmo. Gosto disso: quando alguÃ©m diz que aparece, aparece.",
+                                     "Vamos caminhar sem pressa. Quero saber o que vocÃª achou da cidade atÃ© agora."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "walk_and_listen",
+                                           "text":  "Ouvir as histÃ³rias do bairro",
+                                           "response":  "EntÃ£o se prepara: tenho histÃ³rias para vÃ¡rias voltas no parque.",
+                                           "relationship_deltas":  {
+                                                                       "affection":  3,
+                                                                       "trust":  3,
+                                                                       "familiarity":  2
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "share_city_story",
+                                           "text":  "Contar o que mais gostou na cidade",
+                                           "response":  "Boa escolha. Ã‰ mais fÃ¡cil gostar de um lugar quando alguÃ©m divide uma lembranÃ§a com a gente.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  4,
+                                                                       "familiarity":  3
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "akira_intro"
+                   },
+                   {
+                       "id":  "akira_shared_activity",
+                       "heroine_id":  "akira",
+                       "title":  "Mapa de atalhos",
+                       "priority":  20,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  900,
+                       "time_to":  1140,
+                       "required_stage":  "Friend",
+                       "required_quest_flags":  [
+                                                    "akira_city_walk"
+                                                ],
+                       "repeatable":  false,
+                       "completion_flag":  "akira_shared_activity_done",
+                       "completion_flags":  [
+                                                "close_friend_established"
+                                            ],
+                       "relationship_action":  "shared_activity",
+                       "lines":  [
+                                     "Trouxe um mapinha dos meus atalhos favoritos. Alguns sÃ£o meio escondidos.",
+                                     "Quero mostrar um deles. Ã‰ uma forma de dizer que confio em vocÃª com meus lugares especiais."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "explore_together",
+                                           "text":  "Explorar os atalhos com Akira",
+                                           "response":  "Pronto. Agora vocÃª conhece o caminho secreto atÃ© a melhor vista do bairro.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  3,
+                                                                       "affection":  3
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "thank_akira",
+                                           "text":  "Agradecer por ela compartilhar isso",
+                                           "response":  "Obrigada por entender. NÃ£o mostro esse mapa para qualquer pessoa.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  5,
+                                                                       "loyalty":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "akira_assistance"
+                   },
+                   {
+                       "id":  "akira_evening_date",
+                       "heroine_id":  "akira",
+                       "title":  "Um encontro ao entardecer",
+                       "priority":  30,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  900,
+                       "time_to":  1140,
+                       "required_stage":  "Close Friend",
+                       "required_flags":  [
+                                              "akira_date_invited"
+                                          ],
+                       "minimum_stats":  {
+                                             "trust":  12,
+                                             "affection":  12
+                                         },
+                       "repeatable":  false,
+                       "completion_flag":  "akira_date_done",
+                       "relationship_action":  "date",
+                       "lines":  [
+                                     "Hoje eu queria que nosso passeio fosse um encontro de verdade.",
+                                     "Eu gosto de vocÃª e quero tentar algo romÃ¢ntico, se vocÃª tambÃ©m quiser. Sem pressa e sempre com espaÃ§o para mudar de ideia."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "accept_romance",
+                                           "text":  "Aceitar explorar esse sentimento juntos",
+                                           "response":  "EntÃ£o estÃ¡ combinado. Vamos descobrir o que isso significa para nÃ³s, no nosso ritmo.",
+                                           "set_flag":  "romantic_interest_consented",
+                                           "relationship_deltas":  {
+                                                                       "love":  5,
+                                                                       "attraction":  5,
+                                                                       "affection":  4,
+                                                                       "trust":  3,
+                                                                       "loyalty":  2
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "keep_friendly",
+                                           "text":  "Dizer que prefere manter a amizade",
+                                           "response":  "Obrigada por ser sincero. Nossa amizade continua importante para mim.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  2,
+                                                                       "loyalty":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Dating",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "akira_relationship"
+                   },
+                   {
+                       "id":  "akira_partner_commitment",
+                       "heroine_id":  "akira",
+                       "title":  "Uma escolha em conjunto",
+                       "priority":  40,
+                       "location_ids":  [
+                                            "park"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "park"
+                                                  ],
+                       "time_from":  900,
+                       "time_to":  1140,
+                       "required_stage":  "Romantic Interest",
+                       "required_flags":  [
+                                              "romantic_interest_consented"
+                                          ],
+                       "minimum_stats":  {
+                                             "love":  12,
+                                             "trust":  18,
+                                             "loyalty":  5
+                                         },
+                       "repeatable":  false,
+                       "completion_flag":  "akira_partner_talk_done",
+                       "lines":  [
+                                     "O que estamos construindo importa para mim. NÃ£o quero adivinhar o que vocÃª deseja.",
+                                     "Se vocÃª estiver confortÃ¡vel, eu gostaria de assumir um compromisso com vocÃª. A resposta precisa ser sua."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "commit",
+                                           "text":  "Assumir esse compromisso com Akira",
+                                           "response":  "Eu tambÃ©m escolho vocÃª. Vamos cuidar disso lado a lado.",
+                                           "action_id":  "important_decision",
+                                           "set_flag":  "partner_commitment",
+                                           "relationship_deltas":  {
+                                                                       "love":  5,
+                                                                       "trust":  5,
+                                                                       "loyalty":  8
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "wait",
+                                           "text":  "Pedir mais tempo",
+                                           "response":  "Tudo bem. Quero que essa decisÃ£o seja confortÃ¡vel para nÃ³s duas.",
+                                           "complete_event":  false,
+                                           "relationship_deltas":  {
+                                                                       "trust":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist"
+                   },
+                   {
+                       "id":  "akira_private_evening",
+                       "heroine_id":  "akira",
+                       "title":  "Uma noite tranquila",
+                       "priority":  50,
+                       "location_ids":  [
+                                            "heroine_akira"
+                                        ],
+                       "time_from":  1260,
+                       "time_to":  1440,
+                       "required_stage":  "Partner",
+                       "required_flags":  [
+                                              "partner_commitment"
+                                          ],
+                       "minimum_stats":  {
+                                             "love":  20,
+                                             "trust":  25
+                                         },
+                       "repeatable":  false,
+                       "presentation":  "fade_to_black",
+                       "completion_flag":  "akira_private_evening_done",
+                       "lines":  [
+                                     "Akira sorri e pergunta se vocÃª quer ficar mais um pouco. Ela deixa claro que vocÃªs podem parar ou mudar de ideia a qualquer momento.",
+                                     "SÃ³ hÃ¡ carinho aqui porque ambas se sentem bem com isso. O restante da noite fica em particular."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "share_private_time",
+                                           "text":  "Ficar juntos, com carinho e consentimento mÃºtuo",
+                                           "response":  "VocÃªs passam a noite com ternura, respeitando os limites que combinaram.",
+                                           "relationship_deltas":  {
+                                                                       "intimacy":  10,
+                                                                       "love":  3,
+                                                                       "trust":  3
+                                                                   },
+                                           "set_flag":  "private_evening_shared"
+                                       },
+                                       {
+                                           "id":  "end_the_evening",
+                                           "text":  "Agradecer e encerrar a noite",
+                                           "response":  "Claro. Obrigada por me dizer o que Ã© confortÃ¡vel para vocÃª.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  1
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Romance",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist"
+                   }
+               ]
+}

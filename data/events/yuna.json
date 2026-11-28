@@ -1,0 +1,284 @@
+{
+    "events":  [
+                   {
+                       "id":  "yuna_tea_conversation",
+                       "heroine_id":  "yuna",
+                       "title":  "ChÃ¡ depois do expediente",
+                       "priority":  10,
+                       "location_ids":  [
+                                            "cafe"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "cafe"
+                                                  ],
+                       "time_from":  540,
+                       "time_to":  1020,
+                       "required_stage":  "Acquaintance",
+                       "required_flags":  [
+                                              "yuna_shared_tea"
+                                          ],
+                       "repeatable":  false,
+                       "completion_flag":  "yuna_tea_event_done",
+                       "completion_flags":  [
+                                                "friendship_established"
+                                            ],
+                       "quest_id":  "yuna_tea",
+                       "relationship_rewards":  {
+                                                    "love":  2,
+                                                    "affection":  7,
+                                                    "trust":  7,
+                                                    "attraction":  1,
+                                                    "loyalty":  2,
+                                                    "familiarity":  5
+                                                },
+                       "lines":  [
+                                     "Separei um chÃ¡ de jasmim para nÃ³s. O cafÃ© estÃ¡ mais quieto agora.",
+                                     "Eu gosto de conversar com vocÃª. Posso ser um pouco reservada, mas estou Ã  vontade aqui."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "talk_about_books",
+                                           "text":  "Conversar sobre os romances que ela gosta",
+                                           "response":  "Vou trazer meu livro favorito na prÃ³xima vez. Acho que vocÃª vai gostar tambÃ©m.",
+                                           "relationship_deltas":  {
+                                                                       "affection":  3,
+                                                                       "trust":  3,
+                                                                       "familiarity":  2
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "listen_to_yuna",
+                                           "text":  "Ouvir com atenÃ§Ã£o como foi o dia dela",
+                                           "response":  "Obrigada por perguntar. Ã€s vezes, ser ouvida jÃ¡ deixa o dia mais leve.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  5,
+                                                                       "loyalty":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "yuna_intro"
+                   },
+                   {
+                       "id":  "yuna_shared_activity",
+                       "heroine_id":  "yuna",
+                       "title":  "Uma tarde de leitura",
+                       "priority":  20,
+                       "location_ids":  [
+                                            "cafe"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "cafe"
+                                                  ],
+                       "time_from":  540,
+                       "time_to":  1020,
+                       "required_stage":  "Friend",
+                       "required_quest_flags":  [
+                                                    "yuna_tea"
+                                                ],
+                       "repeatable":  false,
+                       "completion_flag":  "yuna_reading_done",
+                       "completion_flags":  [
+                                                "close_friend_established"
+                                            ],
+                       "relationship_action":  "shared_activity",
+                       "lines":  [
+                                     "Trouxe dois romances curtos para a nossa pausa. NÃ£o precisa terminar nenhum hoje.",
+                                     "Eu sÃ³ queria dividir uma atividade tranquila com vocÃª."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "read_together",
+                                           "text":  "Ler ao lado de Yuna",
+                                           "response":  "Foi bom compartilhar o silÃªncio sem precisar preenchÃª-lo o tempo todo.",
+                                           "relationship_deltas":  {
+                                                                       "affection":  4,
+                                                                       "trust":  3
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "ask_yuna_recommendation",
+                                           "text":  "Pedir que ela escolha um livro para vocÃª",
+                                           "response":  "Este aqui. Acho que vou gostar de ouvir o que vocÃª pensa quando terminar.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  5,
+                                                                       "familiarity":  3
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "yuna_assistance"
+                   },
+                   {
+                       "id":  "yuna_evening_date",
+                       "heroine_id":  "yuna",
+                       "title":  "ChÃ¡ na praÃ§a",
+                       "priority":  30,
+                       "location_ids":  [
+                                            "square"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "square"
+                                                  ],
+                       "time_from":  1020,
+                       "time_to":  1260,
+                       "required_stage":  "Close Friend",
+                       "required_flags":  [
+                                              "yuna_date_invited"
+                                          ],
+                       "minimum_stats":  {
+                                             "trust":  14,
+                                             "affection":  12
+                                         },
+                       "repeatable":  false,
+                       "completion_flag":  "yuna_date_done",
+                       "relationship_action":  "date",
+                       "lines":  [
+                                     "Eu queria que esse passeio fosse um encontro, se vocÃª tambÃ©m estiver pensando nisso.",
+                                     "Eu gostaria de tentar algo romÃ¢ntico com vocÃª. Podemos ir devagar e conversar sobre nossos limites."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "accept_romance",
+                                           "text":  "Aceitar explorar esse sentimento",
+                                           "response":  "Obrigada. Estou feliz por podermos falar disso com carinho e clareza.",
+                                           "set_flag":  "romantic_interest_consented",
+                                           "relationship_deltas":  {
+                                                                       "love":  5,
+                                                                       "attraction":  3,
+                                                                       "affection":  5,
+                                                                       "trust":  4,
+                                                                       "loyalty":  2
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "keep_friendly",
+                                           "text":  "Dizer que prefere manter a amizade",
+                                           "response":  "Fico feliz por vocÃª ter sido sincero. Nossa amizade continua segura para mim.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  3,
+                                                                       "loyalty":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Dating",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist",
+                       "quest_unlock_id":  "yuna_relationship"
+                   },
+                   {
+                       "id":  "yuna_partner_commitment",
+                       "heroine_id":  "yuna",
+                       "title":  "O que estamos construindo",
+                       "priority":  40,
+                       "location_ids":  [
+                                            "square"
+                                        ],
+                       "required_npc_place_ids":  [
+                                                      "square"
+                                                  ],
+                       "time_from":  1020,
+                       "time_to":  1260,
+                       "required_stage":  "Romantic Interest",
+                       "required_flags":  [
+                                              "romantic_interest_consented"
+                                          ],
+                       "minimum_stats":  {
+                                             "love":  12,
+                                             "trust":  20,
+                                             "loyalty":  5
+                                         },
+                       "repeatable":  false,
+                       "completion_flag":  "yuna_partner_talk_done",
+                       "lines":  [
+                                     "Tenho pensado bastante sobre nÃ³s. Quero saber como vocÃª se sente, sem tentar adivinhar.",
+                                     "Se tambÃ©m for o que vocÃª deseja, eu gostaria de chamar vocÃª de minha parceira."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "commit",
+                                           "text":  "Assumir o compromisso com Yuna",
+                                           "response":  "EntÃ£o vamos cuidar uma da outra e seguir no nosso ritmo.",
+                                           "action_id":  "important_decision",
+                                           "set_flag":  "partner_commitment",
+                                           "relationship_deltas":  {
+                                                                       "love":  5,
+                                                                       "trust":  6,
+                                                                       "loyalty":  8
+                                                                   }
+                                       },
+                                       {
+                                           "id":  "wait",
+                                           "text":  "Pedir mais tempo",
+                                           "response":  "Tudo bem. Obrigada por falar com sinceridade.",
+                                           "complete_event":  false,
+                                           "relationship_deltas":  {
+                                                                       "trust":  2
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Special Events",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist"
+                   },
+                   {
+                       "id":  "yuna_private_evening",
+                       "heroine_id":  "yuna",
+                       "title":  "Uma noite sem pressa",
+                       "priority":  50,
+                       "location_ids":  [
+                                            "heroine_yuna"
+                                        ],
+                       "time_from":  1260,
+                       "time_to":  1440,
+                       "required_stage":  "Partner",
+                       "required_flags":  [
+                                              "partner_commitment"
+                                          ],
+                       "minimum_stats":  {
+                                             "love":  20,
+                                             "trust":  25
+                                         },
+                       "repeatable":  false,
+                       "presentation":  "fade_to_black",
+                       "completion_flag":  "yuna_private_evening_done",
+                       "lines":  [
+                                     "Yuna pergunta se vocÃª gostaria de ficar. Ela diz que vocÃªs podem parar ou mudar de ideia a qualquer momento.",
+                                     "O resto da noite fica em particular, com carinho e consentimento mÃºtuo."
+                                 ],
+                       "choices":  [
+                                       {
+                                           "id":  "share_private_time",
+                                           "text":  "Ficar juntas, se ambas estiverem confortÃ¡veis",
+                                           "response":  "A noite termina com carinho, respeito e confianÃ§a.",
+                                           "relationship_deltas":  {
+                                                                       "intimacy":  10,
+                                                                       "love":  3,
+                                                                       "trust":  3
+                                                                   },
+                                           "set_flag":  "private_evening_shared"
+                                       },
+                                       {
+                                           "id":  "end_the_evening",
+                                           "text":  "Agradecer e encerrar a noite",
+                                           "response":  "Claro. Obrigada por me dizer o que Ã© confortÃ¡vel para vocÃª.",
+                                           "relationship_deltas":  {
+                                                                       "trust":  1
+                                                                   }
+                                       }
+                                   ],
+                       "event_category":  "Romance",
+                       "partner_id":  "protagonist",
+                       "partner_display_name":  "Protagonist",
+                       "partner_type":  "Protagonist"
+                   }
+               ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "yuna",
+  "name": "Yuna",
+  "age": 23,
+  "personality": "Gentil, observadora e um pouco tímida; demonstra cuidado nos pequenos gestos.",
+  "biography": "Yuna trabalha no Café da Esquina e tem o hábito de lembrar o pedido de quem volta. Nos dias livres, gosta de ler perto da praça e observar o movimento da cidade.",
+  "likes": ["Chá de jasmim", "Romances", "Conversas tranquilas"],
+  "dislikes": ["Desperdício de comida", "Lugares muito barulhentos"],
+  "current_location": "Casa da Yuna",
+  "home_position": [1002, 680],
+  "daily_schedule": [
+    {"from": 0, "to": 420, "location": "Casa da Yuna", "place_id": "home", "position": [1002, 680], "route": [[1220, 680]]},
+    {"from": 420, "to": 540, "location": "Rua principal", "place_id": "street", "position": [584, 240], "route": [[1220, 680], [1220, 480], [650, 480], [650, 258]]},
+    {"from": 540, "to": 1020, "location": "Café da Esquina", "place_id": "cafe", "position": [438, 258], "route": [[650, 258], [438, 258]]},
+    {"from": 1020, "to": 1260, "location": "Parque", "place_id": "park", "position": [944, 390], "route": [[650, 258], [650, 390], [944, 390]], "requires_heroine_flag": "partner_commitment"},
+    {"from": 1020, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [584, 220], "route": [[650, 258], [584, 240]]},
+    {"from": 1260, "to": 1440, "location": "Casa da Yuna", "place_id": "home", "position": [1002, 680], "route": [[650, 480], [1220, 480], [1220, 680]]}
+  ],
+  "relationship_variables": {"love": 0, "affection": 0, "trust": 0, "attraction": 0, "intimacy": 0, "corruption": 0, "loyalty": 0, "jealousy": 0, "familiarity": 0},
+  "action_reactions": {"gift": {"familiarity": 1}, "shared_activity": {"affection": 4, "trust": 4, "familiarity": 4}, "date": {"love": 4, "attraction": 3, "affection": 5, "trust": 4, "intimacy": 1}, "important_decision": {"trust": 6, "loyalty": 4}, "story_conflict": {"trust": -5, "loyalty": -4, "jealousy": 1, "corruption": 3}, "honest_confession": {"trust": 5, "loyalty": 3, "corruption": -1}},
+  "gift_reactions": {"iced_coffee": {"affection": 1}, "jasmine_tea": {"love": 2, "affection": 8, "trust": 3, "familiarity": 2}, "white_lily": {"affection": 2, "trust": 1}, "concert_ticket": {"affection": -2, "trust": -1}, "empty_promise": {"trust": -7, "loyalty": -5}},
+  "gift_dialogue": {"jasmine_tea": "Você se lembrou do meu chá favorito. Vou guardar esse momento com carinho.", "concert_ticket": "Obrigada pelo convite. Lugares muito barulhentos me deixam um pouco desconfortável.", "empty_promise": "Tudo bem mudar de ideia; só me diga com sinceridade."},
+  "dialogue_data": {
+    "first_meeting": {
+      "lines": ["Olá. Você é a pessoa nova do bairro, não é? Eu sou a Yuna. Trabalho aqui no café.", "Se quiser descansar um pouco da caminhada, posso preparar alguma coisa quentinha."],
+      "choices": [
+        {"id":"tea", "text":"Aceitar uma xícara de chá", "response":"Com prazer. Espero que goste de jasmim; é o meu preferido nos dias corridos.", "affection":1, "trust":1, "set_flag":"yuna_shared_tea"},
+        {"id":"ask_city", "text":"Perguntar o que ela gosta na cidade", "response":"A calma das manhãs. Antes de abrir o café, a praça parece pertencer só aos passarinhos.", "affection":0, "trust":1, "set_flag":"yuna_morning_talk"}
+      ]
+    },
+    "morning_repeat": {
+      "lines": ["Bom dia. Preparei chá antes de abrir o café; ainda temos alguns minutos tranquilos."],
+      "choices": [
+        {"id":"morning_tea", "text":"Perguntar como ela começou o dia", "response":"Com calma e uma boa xícara. Espero que você também tenha descansado.", "relationship_deltas":{"affection":1,"trust":2}},
+        {"id":"morning_book", "text":"Conversar sobre livros", "response":"Posso separar um romance para você. Depois quero saber o que achou.", "minimum_stats":{"familiarity":2}, "relationship_deltas":{"familiarity":2,"trust":1}}
+      ]
+    },
+    "evening_repeat": {
+      "lines": ["O café já fechou e a praça está mais silenciosa. Gosto deste horário."],
+      "choices": [
+        {"id":"evening_walk", "text":"Convidá-la para caminhar na praça", "response":"Aceito. Uma volta curta vai me fazer bem.", "requires_quest":"yuna_tea", "relationship_deltas":{"affection":2,"trust":2}},
+        {"id":"evening_listen", "text":"Perguntar se ela quer conversar", "response":"Quero, sim. Obrigada por deixar que eu escolha o ritmo.", "relationship_deltas":{"trust":2,"loyalty":1}},
+        {"id":"tell_yuna_truth","text":"Contar com honestidade que um plano mudou","response":"Obrigada por me contar. Assim posso me organizar sem preocupação.","action_id":"honest_confession"},
+        {"id":"hide_changed_plans","text":"Evitar contar que um plano mudou","response":"Tudo bem, mas prefiro que possamos falar abertamente quando estiver pronta.","action_id":"story_conflict"}
+      ]
+    },
+    "repeat": {
+      "lines": ["Que bom que voltou. Seu lugar perto da janela continua livre."],
+      "choices": [
+        {"id":"window", "text":"Sentar perto da janela", "response":"Dá para ver a praça daqui. Gosto de pensar que cada pessoa está a caminho de algo bom.", "affection":1, "trust":0},
+        {"id":"ask_work", "text":"Perguntar como está o turno", "response":"Está tranquilo hoje. Assim consigo conversar um pouquinho com você.", "affection":0, "trust":1},
+        {"id":"invite_date", "text":"Convidá-la para tomar chá fora do café", "response":"Eu gostaria. Podemos caminhar depois que eu fechar, sem pressa.", "action_id":"important_decision", "relationship_deltas":{"affection":2,"trust":3,"attraction":1}, "set_flag":"yuna_date_invited", "requires_stage":"Close Friend"}
+      ]
+    }
+  },
+  "quest_data": [{"id":"yuna_tea", "title":"Uma pausa para o chá", "description":"Aceite o convite de Yuna para conversar no café.", "requires_flag":"yuna_shared_tea", "completion_flag":"yuna_tea_done"}],
+  "event_flags": {"first_meeting": false},
+  "portrait_texture_path": "res://assets/heroines/yuna.jpg",
+  "world_sprite_path": "res://scenes/characters/heroines/yuna_world_sprite.tscn"
+}

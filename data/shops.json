@@ -1,0 +1,59 @@
+{
+    "shops":  [
+                  {
+                      "id":  "market",
+                      "name":  "Mercado do Bairro",
+                      "hours_from":  480,
+                      "hours_to":  1140,
+                      "stock":  [
+                                    "jasmine_tea",
+                                    "iced_coffee",
+                                    "concert_ticket",
+                                    "fruit_snack"
+                                ]
+                  },
+                  {
+                      "id":  "florist",
+                      "name":  "Floricultura",
+                      "hours_from":  480,
+                      "hours_to":  1140,
+                      "stock":  [
+                                    "white_lily",
+                                    "postcard"
+                                ]
+                  },
+                  {
+                      "id":  "cafe",
+                      "name":  "Café da Esquina",
+                      "hours_from":  360,
+                      "hours_to":  1260,
+                      "stock":  [
+                                    "iced_coffee",
+                                    "fruit_snack",
+                                    "postcard"
+                                ]
+                  }
+              ],
+    "jobs":  [
+                 {
+                     "id":  "market_shift",
+                     "name":  "Turno no mercado",
+                     "location":  "shop",
+                     "hours_from":  540,
+                     "hours_to":  1020,
+                     "duration_minutes":  120,
+                     "reward":  24,
+                     "location_title":  "Mercado do Bairro"
+                 },
+                 {
+                     "id":  "cafe_shift",
+                     "name":  "Ajudar no café",
+                     "location":  "cafe",
+                     "hours_from":  480,
+                     "hours_to":  1140,
+                     "duration_minutes":  120,
+                     "reward":  20,
+                     "location_title":  "Café da Esquina"
+                 }
+             ]
+}
