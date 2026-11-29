@@ -29,6 +29,7 @@ func interact() -> void:
 	match action:
 		"travel":
 			if get_tree().current_scene.scene_file_path == GameManager.STREET_SCENE and title != "Rua principal":
+				GameManager.return_building_id = ""
 				GameManager.return_scene = GameManager.STREET_SCENE
 				GameManager.return_position = global_position + Vector2(0, 36)
 			GameManager.travel_to(destination_scene, destination_spawn, "", title)

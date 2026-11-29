@@ -162,8 +162,68 @@ func _try_complete(quest_id: String) -> bool:
 	state["completed_day"] = GameManager.day
 	states[quest_id] = state
 	if not GameManager.completed_quests.has(quest_id): GameManager.completed_quests.append(quest_id)
-	_apply_rewards(quest_id, definition)
+	if not CheatManager.active or not CheatManager.paid_quests.has(quest_id):
+		_apply_rewards(quest_id, definition)
+	else:
+		_grant_progression(definition)
 	return true
+
+func set_test_completion(quest_id: String, complete: bool) -> String:
+	if not CheatManager.active or not definitions.has(quest_id): return "Missão indisponível."
+	var definition: Dictionary = definitions[quest_id]
+	var state: Dictionary = states[quest_id]
+	if complete:
+		if state.status == "completed": return "Esta missão já foi concluída."
+		var conditions: Dictionary = definition.get("completion_conditions", {})
+		if not _prerequisites_met(definition) or not _prerequisites_met(conditions):
+			return "Complete os pré-requisitos antes desta missão."
+		state.status = "active"
+		for objective in definition.get("objectives", []):
+			state.objectives[str(objective.id)] = maxi(1, int(objective.get("required_count", 1)))
+		_try_complete(quest_id)
+	else:
+		for other_id in definitions:
+			var other: Dictionary = definitions[other_id]
+			if states[other_id].status not in ["active", "completed"]: continue
+			var conditions: Dictionary = other.get("completion_conditions", {})
+			var flag: String = definition.get("dialogue_consequences", {}).get("flag", "")
+			if quest_id in other.get("required_quest_ids", []) or quest_id in conditions.get("required_quest_ids", []) or (flag != "" and (flag in other.get("required_flags", []) or flag in conditions.get("required_flags", []))):
+				return "Redefina primeiro a missão dependente %s." % other.title
+		if GameManager.completed_quests.has(quest_id):
+			CheatManager.paid_quests[quest_id] = true
+			GameManager.completed_quests.erase(quest_id)
+			_revoke_test_progression(definition)
+		states[quest_id] = {"status":"available", "objectives":{}, "completed_day":0}
+		for objective in definition.get("objectives", []):
+			states[quest_id].objectives[str(objective.id)] = 0
+	_refresh_availability()
+	GameManager.save_progress()
+	return "Missão concluída." if complete else "Missão redefinida. Recompensas já concedidas foram preservadas."
+
+func _revoke_test_progression(definition: Dictionary) -> void:
+	var sources := {"event_unlocks":[], "location_unlocks":CheatManager.place_grants.keys(), "gallery_unlocks":[], "flags":[]}
+	for id in GameManager.completed_quests:
+		var other: Dictionary = definitions.get(id,{})
+		for key in ["event_unlocks","location_unlocks","gallery_unlocks"]:
+			sources[key].append_array(other.get(key,[]))
+		sources.flags.append(other.get("dialogue_consequences",{}).get("flag",""))
+	for id in GameManager.completed_events:
+		var event: Dictionary = EventManager.events.get(id,{})
+		sources.flags.append(event.get("completion_flag",id+"_done"))
+		sources.flags.append_array(event.get("completion_flags",[]))
+		sources.gallery_unlocks.append(id)
+		sources.gallery_unlocks.append(event.get("gallery_entry_id","cg_"+id))
+	for id in definition.get("event_unlocks",[]):
+		if id not in sources.event_unlocks: GameManager.unlocked_events.erase(id)
+	for id in definition.get("location_unlocks",[]):
+		if id not in sources.location_unlocks: GameManager.unlocked_locations.erase(id)
+	for id in definition.get("gallery_unlocks",[]):
+		if id not in sources.gallery_unlocks: GameManager.unlocked_gallery_entries.erase(id)
+	var flag: String = definition.get("dialogue_consequences",{}).get("flag","")
+	if flag != "" and flag not in sources.flags:
+		GameManager.story_flags.erase(flag)
+		var heroine: String = definition.get("related_character_id","")
+		if GameManager.heroine_event_flags.has(heroine): GameManager.heroine_event_flags[heroine].erase(flag)
 
 func _apply_rewards(quest_id: String, definition: Dictionary) -> void:
 	var rewards: Dictionary = definition.get("rewards", {})
@@ -173,6 +233,14 @@ func _apply_rewards(quest_id: String, definition: Dictionary) -> void:
 	for item_id in item_rewards: EconomyManager.add_item(str(item_id), int(item_rewards[item_id]), "quest")
 	var heroine_id := str(definition.get("related_character_id", ""))
 	if heroine_id != "": RelationshipManager.apply_deltas(heroine_id, rewards.get("relationship_rewards", {}), "quest reward")
+	_grant_progression(definition)
+	var consequence: Dictionary = definition.get("dialogue_consequences", {})
+	var line := str(consequence.get("line", ""))
+	if line != "": GameManager.append_dialogue_history(str(consequence.get("speaker", "Quest")), line)
+	QuestManager.track_event("quest_completed", {"quest_id":quest_id, "heroine_id":heroine_id})
+
+func _grant_progression(definition: Dictionary) -> void:
+	var heroine_id := str(definition.get("related_character_id", ""))
 	var consequence: Dictionary = definition.get("dialogue_consequences", {})
 	var flag := str(consequence.get("flag", ""))
 	if flag != "":
@@ -181,8 +249,6 @@ func _apply_rewards(quest_id: String, definition: Dictionary) -> void:
 			var flags: Dictionary = GameManager.heroine_event_flags.get(heroine_id, {})
 			flags[flag] = true
 			GameManager.heroine_event_flags[heroine_id] = flags
-	var line := str(consequence.get("line", ""))
-	if line != "": GameManager.append_dialogue_history(str(consequence.get("speaker", "Quest")), line)
 	for event_id in definition.get("event_unlocks", []):
 		if not GameManager.unlocked_events.has(str(event_id)): GameManager.unlocked_events.append(str(event_id))
 	for location_id in definition.get("location_unlocks", []):
@@ -191,7 +257,6 @@ func _apply_rewards(quest_id: String, definition: Dictionary) -> void:
 		GameManager.discover_location(str(location_titles.get(str(location_id), location_id)))
 	for gallery_entry in definition.get("gallery_unlocks", []):
 		if not GameManager.unlocked_gallery_entries.has(str(gallery_entry)): GameManager.unlocked_gallery_entries.append(str(gallery_entry))
-	QuestManager.track_event("quest_completed", {"quest_id":quest_id, "heroine_id":heroine_id})
 
 func complete_linked_quest(heroine_id: String, quest_id: String) -> void:
 	if not definitions.has(quest_id): return
@@ -236,15 +301,15 @@ func reward_summary(quest: Dictionary) -> String:
 	var rewards: Dictionary = quest.get("rewards", {})
 	var parts: Array[String] = []
 	var money := int(rewards.get("money", 0))
-	if money > 0: parts.append("%d coins" % money)
+	if money > 0: parts.append("%d moedas" % money)
 	var item_rewards: Dictionary = rewards.get("items", {})
 	for item_id in item_rewards:
 		var item: Dictionary = EconomyManager.get_item(str(item_id))
 		parts.append("%s ×%d" % [str(item.get("name", item_id)), int(item_rewards[item_id])])
 	var stats: Dictionary = rewards.get("relationship_rewards", {})
 	for stat in stats:
-		if int(stats[stat]) != 0: parts.append("%s %+d" % [str(stat).capitalize(), int(stats[stat])])
-	return ", ".join(parts) if not parts.is_empty() else "No reward listed"
+		if int(stats[stat]) != 0: parts.append("%s %+d" % [RelationshipManager.STAT_LABELS.get(stat, stat), int(stats[stat])])
+	return ", ".join(parts) if not parts.is_empty() else "Sem recompensa"
 
 func mark_relationship_progress(heroine_id: String) -> void:
 	track_event("relationship_stage", {"heroine_id":heroine_id})

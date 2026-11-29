@@ -5,12 +5,16 @@ const HOUSE_SCENE := "res://scenes/world/starting_house.tscn"
 const STREET_SCENE := "res://scenes/world/test_street.tscn"
 const INTERIOR_SCENE := "res://scenes/world/interior.tscn"
 const CITY_LOCATIONS := ["Casa do protagonista", "Rua principal", "Praça da Cidade", "Café da Esquina", "Distrito comercial", "Parque", "Praia", "Distrito residencial", "Distrito de entretenimento", "Lojas", "Casas das heroínas", "Restaurante"]
+var door_facing := Vector2.ZERO
+var return_building_id := "protagonist_house"
+var arriving_at_building := ""
 var active_panel := ""
 var current_location := "house"
 var current_title := "Casa do protagonista"
 var return_scene := STREET_SCENE
 var return_position := Vector2(168, 260)
 var day := 1
+var playthrough_id := ""
 var minute_of_day := 8 * 60
 var discovered: Array[String] = ["Casa do protagonista"]
 var inventory: Dictionary = {}
@@ -43,6 +47,8 @@ func _process(delta: float) -> void:
 		clock_changed.emit()
 
 func start_new_game() -> void:
+	CheatManager.leave_session()
+	playthrough_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	active_panel = ""
 	day = 1
 	minute_of_day = 8 * 60
@@ -65,15 +71,21 @@ func start_new_game() -> void:
 	QuestManager.accept_quest("main_city_welcome")
 	active_event_id = ""
 	return_scene = STREET_SCENE
+	return_building_id = "protagonist_house"
 	return_position = Vector2(168, 260)
 	SaveManager.has_save = true
 	travel_to(HOUSE_SCENE, Vector2(190, 205), "house", "Casa do protagonista")
 
-func continue_game(transition_to_saved_scene := true) -> void:
-	var save := SaveManager.load_game()
+func continue_game(transition_to_saved_scene := true, preserve_slot := false) -> void:
+	var save := SaveManager.load_game(not preserve_slot)
 	if save.is_empty():
 		push_warning(SaveManager.last_load_error)
 		return
+	if transition_to_saved_scene and preserve_slot: SaveManager.preserve_slot_on_arrival = true
+	restore_game_state(save, transition_to_saved_scene)
+
+func restore_game_state(save: Dictionary, transition_to_saved_scene: bool) -> void:
+	playthrough_id = str(save.get("playthrough_id", ""))
 	day = int(save.get("day", 1))
 	minute_of_day = int(save.get("minute", 480))
 	discovered.assign(save.get("discovered", ["Casa do protagonista"]))
@@ -108,11 +120,24 @@ func continue_game(transition_to_saved_scene := true) -> void:
 	current_location = str(save.get("location", "house"))
 	current_title = str(save.get("title", "Casa do protagonista"))
 	return_scene = str(save.get("return_scene", STREET_SCENE))
+	# Older interior slots stored street coordinates only. Relocated lots now
+	# resolve by identity; the café kept its sill and its original return point.
+	var legacy_lot := str({"house":"protagonist_house", "residential":"residential",
+		"restaurant":"restaurant", "entertainment":"arcade", "heroine_yuna":"yuna_house",
+		"heroine_reina":"reina_house", "heroine_akira":"akira_house"}.get(current_location,""))
+	if current_location == "shop": legacy_lot = "florist" if current_title == "Floricultura" else "market"
+	return_building_id = str(save.get("return_building_id", legacy_lot))
 	return_position = Vector2(float(save.get("return_x", 168)), float(save.get("return_y", 260)))
 	var saved_scene := str(save.get("scene", HOUSE_SCENE))
 	var saved_spawn := Vector2(float(save.get("x", 190)), float(save.get("y", 205)))
 	if transition_to_saved_scene:
-		change_scene(saved_scene, saved_spawn)
+		active_panel = ""
+		active_event_id = ""
+		arriving_at_building = ""
+		door_facing = Vector2.ZERO
+		SaveManager.next_scene = saved_scene
+		SaveManager.next_spawn = saved_spawn
+		get_tree().change_scene_to_file(saved_scene)
 	else:
 		SaveManager.next_scene = saved_scene
 		SaveManager.next_spawn = saved_spawn
@@ -123,29 +148,40 @@ func change_scene(scene_path: String, spawn: Vector2) -> void:
 	SaveManager.save_game(scene_path, spawn)
 	get_tree().change_scene_to_file(scene_path)
 
-func travel_to(scene_path: String, spawn: Vector2, location: String = "", title: String = "") -> void:
-	if title == "Rua principal":
+func travel_to(scene_path: String, spawn: Vector2, location: String = "", title: String = "", through_door := false) -> bool:
+	if title == "Rua principal" and not through_door:
 		scene_path = return_scene
 		spawn = return_position
+	# Only commit travel and quest progress once Godot accepts the destination.
+	if get_tree().change_scene_to_file(scene_path) != OK:
+		return false
+	SaveManager.next_scene = scene_path
+	SaveManager.next_spawn = spawn
 	if location != "":
 		current_location = location
 	if title != "":
 		current_title = title
 		var location_ids := {"Casa do protagonista":"house", "Rua principal":"street", "Café da Esquina":"cafe", "Mercado do Bairro":"shop", "Floricultura":"shop", "Distrito residencial":"residential", "Restaurante":"restaurant", "Distrito de entretenimento":"entertainment", "Casas das heroínas":"heroines", "Casa da Yuna":"heroine_yuna", "Casa da Reina":"heroine_reina", "Casa da Akira":"heroine_akira", "Praia":"beach"}
 		current_location = str(location_ids.get(title, current_location))
-	discover_location(current_title)
+	discover_destination(current_title)
 	QuestManager.track_event("visit_location", {"location_id":current_location, "title":current_title})
-	if title == "Casa da Yuna" or title == "Casa da Reina" or title == "Casa da Akira":
-		discover_location("Casas das heroínas")
-	if title == "Mercado do Bairro" or title == "Floricultura":
-		discover_location("Distrito comercial")
-		discover_location("Lojas")
 	active_panel = ""
-	change_scene(scene_path, spawn)
+	# Door arrivals resolve their authored return marker before the player autosaves.
+	if not through_door:
+		SaveManager.save_game(scene_path, spawn)
+	return true
 
 func discover_location(title: String) -> void:
 	if title != "" and not discovered.has(title):
 		discovered.append(title)
+
+func discover_destination(title: String) -> void:
+	discover_location(title)
+	if title in ["Casa da Yuna", "Casa da Reina", "Casa da Akira"]:
+		discover_location("Casas das heroínas")
+	if title in ["Mercado do Bairro", "Floricultura"]:
+		discover_location("Distrito comercial")
+		discover_location("Lojas")
 
 func map_text() -> String:
 	var lines: Array[String] = []
@@ -154,6 +190,7 @@ func map_text() -> String:
 	return "Locais conhecidos\n" + "\n".join(PackedStringArray(lines))
 
 func sleep_until_morning() -> void:
+	return_building_id = "protagonist_house"
 	day += 1
 	minute_of_day = 6 * 60
 	energy = 100
@@ -246,6 +283,7 @@ func collect_item(item_name: String, body: String) -> void:
 	show_dialogue("Encontrado: " + item_name, body)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if active_panel == "cheats": return
 	if event.is_action_pressed("pause"):
 		if active_panel != "": close_panel()
 		else: toggle_pause()

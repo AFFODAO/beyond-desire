@@ -25,6 +25,11 @@ EventManager="*res://scripts/managers/event_manager.gd"
 RelationshipEventManager="*res://scripts/managers/relationship_event_manager.gd"
 EconomyManager="*res://scripts/managers/economy_manager.gd"
 QuestManager="*res://scripts/managers/quest_manager.gd"
+CheatManager="*res://scripts/managers/cheat_manager.gd"
+
+[developer]
+
+enable_in_release=false
 
 [display]
 

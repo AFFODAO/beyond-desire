@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/door_trigger.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/threshold.png" id="art"]
+[sub_resource type="RectangleShape2D" id="DoorLeaf"]
+size = Vector2(42, 26)
+
+[node name="RoomExit" instance=ExtResource("1")]
+rotation = 3.14159265
+prompt = "Sair para a rua"
+destination_scene = "res://scenes/world/test_street.tscn"
+is_exit = true
+
+[node name="Arrival" type="Marker2D" parent="."]
+position = Vector2(0, 31)
+
+[node name="ClosedDoor" type="StaticBody2D" parent="." groups=["world_collision"]]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Leaf" type="CollisionShape2D" parent="ClosedDoor"]
+position = Vector2(0, -13)
+shape = SubResource("DoorLeaf")
+
+[node name="Threshold" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(24, 27)
+rotation = 3.14159265
+centered = false
+texture = ExtResource("art")

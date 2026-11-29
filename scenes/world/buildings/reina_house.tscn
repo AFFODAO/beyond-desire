@@ -1,11 +1,26 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
-[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/reina_house.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/district/cottages.png" id="2_art"]
 
-[node name="ReinaHouse" instance=ExtResource("1_root")]
+[node name="reina_house" instance=ExtResource("1_root")]
 building_id = "reina_house"
 display_name = "Casa da Reina"
-building_size = Vector2(72, 142)
-facade_texture = ExtResource("2_art")
-entrance_offset = 0
+
+[node name="Facade" parent="." index="0"]
+position = Vector2(-58, -108)
+texture = ExtResource("2_art")
+region_enabled = true
+region_rect = Rect2(144, 0, 116, 113)
+
+[node name="Footprint" parent="CollisionBody" index="0"]
+polygon = PackedVector2Array(-52, -63, 52, -63, 52, -2, 12, -2, 12, 0, -12, 0, -12, -2, -52, -2)
+
+[node name="EntranceTrigger" parent="." index="2"]
+position = Vector2(0, 0)
+prompt = "Entrar na casa da Reina"
+destination_scene = "res://scenes/world/interior.tscn"
+destination_spawn = Vector2(320, 279)
+
+[node name="EaveShadow" parent="." index="3"]
+polygon = PackedVector2Array(-51,-9, 51,-9, 58,3, 53,5, -46,5)

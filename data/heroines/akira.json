@@ -7,14 +7,14 @@
   "likes": ["Café gelado", "Música ao vivo", "Passeios pela cidade"],
   "dislikes": ["Promessas vazias", "Acordar antes do sol"],
   "current_location": "Casa da Akira",
-  "home_position": [1162, 680],
+  "home_position": [1184, 678],
   "daily_schedule": [
-    {"from": 0, "to": 480, "location": "Casa da Akira", "place_id": "home", "position": [1162, 680], "route": [[1220, 680]]},
-    {"from": 480, "to": 600, "location": "Praça da Cidade", "place_id": "square", "position": [584, 220], "route": [[1220, 680], [1220, 480], [650, 480], [650, 258], [584, 240]]},
+    {"from": 0, "to": 480, "location": "Casa da Akira", "place_id": "home", "position": [1184, 678], "route": [[1220, 680]]},
+    {"from": 480, "to": 600, "location": "Praça da Cidade", "place_id": "square", "position": [604, 217], "route": [[650, 678], [650, 480], [650, 258], [612, 248]]},
     {"from": 600, "to": 900, "location": "Mercado do Bairro", "place_id": "shop", "position": [795, 258], "route": [[650, 258], [795, 258]]},
     {"from": 900, "to": 1140, "location": "Parque", "place_id": "park", "position": [1008, 390], "route": [[650, 258], [650, 390], [1008, 390]]},
-    {"from": 1140, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [584, 220], "route": [[650, 258], [584, 240]]},
-    {"from": 1260, "to": 1440, "location": "Casa da Akira", "place_id": "home", "position": [1162, 680], "route": [[650, 480], [1220, 480], [1220, 680]]}
+    {"from": 1140, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [604, 217], "route": [[650, 258], [612, 248]]},
+    {"from": 1260, "to": 1440, "location": "Casa da Akira", "place_id": "home", "position": [1184, 678], "route": [[650, 480], [650, 678]]}
   ],
   "relationship_variables": {"love": 0, "affection": 0, "trust": 0, "attraction": 0, "intimacy": 0, "corruption": 0, "loyalty": 0, "jealousy": 0, "familiarity": 0},
   "action_reactions": {"gift": {"familiarity": 1}, "shared_activity": {"affection": 3, "trust": 3, "familiarity": 4}, "date": {"love": 4, "attraction": 5, "affection": 4, "trust": 2, "intimacy": 1}, "important_decision": {"trust": 5, "loyalty": 4}, "story_conflict": {"trust": -4, "loyalty": -5, "jealousy": 2, "corruption": 3}, "honest_confession": {"trust": 4, "loyalty": 2, "corruption": -2}},

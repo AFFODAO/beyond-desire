@@ -1,6 +1,6 @@
 [gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/world/terrain/town_atlas.png" id="1_k8foe"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/streets.png" id="1_k8foe"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xhrso"]
 texture = ExtResource("1_k8foe")
@@ -26,6 +26,16 @@ texture = ExtResource("1_k8foe")
 19:0/0 = 0
 20:0/0 = 0
 21:0/0 = 0
+22:0/0 = 0
+23:0/0 = 0
+24:0/0 = 0
+25:0/0 = 0
+26:0/0 = 0
+27:0/0 = 0
+28:0/0 = 0
+29:0/0 = 0
+30:0/0 = 0
+31:0/0 = 0
 
 [resource]
 sources/0 = SubResource("TileSetAtlasSource_xhrso")

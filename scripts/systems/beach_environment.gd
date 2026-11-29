@@ -1,48 +1,48 @@
+@tool
 extends Node2D
-## Reusable sandy coast presentation with a deliberately infrequent water cycle.
-
-const TILE_SET := preload("res://resources/world/town_terrain.tres")
-@onready var sand: TileMapLayer = $Sand
-@onready var shoreline: TileMapLayer = $Shoreline
-@onready var ocean: TileMapLayer = $Ocean
-var _water_cells: Array[Vector2i] = []
-var _clock := 0.0
-var _frame := 0
+## Depth bands and physics share one editable shoreline in beach coordinates.
+@export var shoreline := PackedVector2Array([Vector2(0,121),Vector2(42,118),Vector2(94,106),Vector2(151,94),Vector2(185,80),Vector2(237,76),Vector2(278,80),Vector2(324,74),Vector2(368,73),Vector2(423,85),Vector2(469,103),Vector2(520,111),Vector2(574,123),Vector2(640,129)])
+var phase := 0
+var elapsed := 0.0
 
 func _ready() -> void:
-	for layer in [sand, shoreline, ocean]:
-		layer.tile_set = TILE_SET
-		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for y in range(23):
-		for x in range(40):
-			sand.set_cell(Vector2i(x, y), 0, Vector2i(7, 0))
-	for x in range(40):
-		for y in range(5):
-			var cell := Vector2i(x, y)
-			ocean.set_cell(cell, 0, Vector2i(8, 0))
-			_water_cells.append(cell)
-		shoreline.set_cell(Vector2i(x, 5), 0, Vector2i(21, 0))
-	# A packed-sand route keeps the arrival and beach overlook easy to read.
-	for x in range(11, 29):
-		sand.set_cell(Vector2i(x, 7), 0, Vector2i(10, 0))
-	_add_ocean_barrier()
+	var basin := PackedVector2Array([Vector2(0, -16), Vector2(640, -16)])
+	for i in range(shoreline.size()-1,-1,-1): basin.append(shoreline[i])
+	$WaterBoundary/Sea.polygon = basin
+	set_process(not Engine.is_editor_hint())
 
 func _process(delta: float) -> void:
-	_clock += delta
-	if _clock < 0.5:
-		return
-	_clock = 0.0
-	_frame = (_frame + 1) % 3
-	var tile_id: int = [8, 14, 15][_frame]
-	for cell in _water_cells:
-		ocean.set_cell(cell, 0, Vector2i(tile_id, 0))
+	elapsed += delta
+	if elapsed >= 0.42:
+		elapsed = 0
+		phase = (phase+1) % 8
+		queue_redraw()
 
-func _add_ocean_barrier() -> void:
-	var body := StaticBody2D.new()
-	body.position = Vector2(320, 72)
-	var shape := CollisionShape2D.new()
-	var rectangle := RectangleShape2D.new()
-	rectangle.size = Vector2(640, 4)
-	shape.shape = rectangle
-	body.add_child(shape)
-	add_child(body)
+func _draw() -> void:
+	if shoreline.size() < 2: return
+	var edge := PackedVector2Array()
+	var segment := 0
+	for x in range(0,641,2):
+		while segment < shoreline.size()-2 and x > shoreline[segment+1].x: segment += 1
+		var a := shoreline[segment]
+		var b := shoreline[segment+1]
+		var y := lerpf(a.y,b.y,inverse_lerp(a.x,b.x,x))
+		edge.append(Vector2(x,roundf(y + 2*sin(x*0.06) + sin(x*0.14))))
+	for band in [[12,Color("#d4b98d")],[7,Color("#e4d7ac")],[4,Color("#83babb")],[0,Color("#589b9e")],[-12,Color("#418597")],[-38,Color("#39778e")]]:
+		var polygon := PackedVector2Array([Vector2(0,-18),Vector2(640,-18)])
+		for i in range(edge.size()-1,-1,-1):
+			var ripple := roundf(1.5*sin(i*0.09 + phase*PI/4))
+			polygon.append(edge[i]+Vector2(0,band[0]+ripple))
+		draw_colored_polygon(polygon,band[1])
+	for i in range(edge.size()-2):
+		var y := roundf(1.5*sin(i*0.09+phase*PI/4))
+		if sin(i*0.15+phase*.4) > -0.63:
+			draw_line(edge[i]+Vector2(0,y+4),edge[i+1]+Vector2(0,y+4),Color("#f1efce"),2)
+		if i%17 == 0:
+			var origin := edge[i]-Vector2(0,21+i%9)
+			draw_line(origin,origin+Vector2(8,0),Color("#8bc4b9"),1)
+	for row in 5:
+		for group in 8:
+			var x := posmod(group*89+row*41+phase*2,640)
+			var y := 5+row*11+posmod(group*7,5)
+			draw_line(Vector2(x,y),Vector2(x+9,y),Color("#69a5ab"),1)

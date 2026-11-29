@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Texture2D" path="res://assets/world/district/street_details.png" id="art"]
+
+[node name="window" type="Node2D"]
+
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+texture_filter = 1
+centered = false
+position = Vector2(-12, -26)
+region_enabled = true
+region_rect = Rect2(0, 0, 24, 26)
+
+[node name="Daylight" type="Polygon2D" parent="."]
+z_index = -6
+polygon = PackedVector2Array(-7,1, 6,1, 29,36, 12,36)
+color = Color(1, 0.89, 0.64, 0.105)
+
+[node name="Pane" type="Polygon2D" parent="Daylight"]
+polygon = PackedVector2Array(8,1, 12,1, 35,36, 30,36)
+color = Color(1, 0.89, 0.64, 0.09)

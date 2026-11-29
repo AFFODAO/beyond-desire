@@ -1,11 +1,24 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
-[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/market.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/district/market.png" id="2_art"]
 
-[node name="Market" instance=ExtResource("1_root")]
+[node name="market" instance=ExtResource("1_root")]
 building_id = "market"
 display_name = "Mercado do Bairro"
-building_size = Vector2(178, 150)
-facade_texture = ExtResource("2_art")
-entrance_offset = 4
+
+[node name="Facade" parent="." index="0"]
+position = Vector2(-109, -87)
+texture = ExtResource("2_art")
+
+[node name="Footprint" parent="CollisionBody" index="0"]
+polygon = PackedVector2Array(-98, -52, 98, -52, 98, -2, 12, -2, 12, 0, -12, 0, -12, -2, -98, -2)
+
+[node name="EntranceTrigger" parent="." index="2"]
+position = Vector2(0, 0)
+prompt = "Entrar no mercado"
+destination_scene = "res://scenes/world/interior.tscn"
+destination_spawn = Vector2(320, 279)
+
+[node name="EaveShadow" parent="." index="3"]
+polygon = PackedVector2Array(-96,-9, 96,-9, 103,3, 98,5, -91,5)

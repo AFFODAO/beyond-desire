@@ -1,0 +1,275 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/oak.tscn" id="oak"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/cherry.tscn" id="cherry"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/picket.tscn" id="picket"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/plant.tscn" id="plant"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/hedge.tscn" id="hedge"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/cafe_table.tscn" id="cafe_table"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/chair.tscn" id="chair"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/flowerbox.tscn" id="flowerbox"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/fountain.tscn" id="fountain"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/bench.tscn" id="bench"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/produce.tscn" id="produce"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/bouquet.tscn" id="bouquet"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/van.tscn" id="van"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/props/mailbox.tscn" id="mail"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/town_sign.tscn" id="sign"]
+[node name="StreetGardens" type="Node2D"]
+y_sort_enabled = true
+
+[node name="oak_0" parent="." instance=ExtResource("oak")]
+position = Vector2(33, 166)
+
+[node name="cherry_1" parent="." instance=ExtResource("cherry")]
+position = Vector2(258, 173)
+
+[node name="picket_2" parent="." instance=ExtResource("picket")]
+position = Vector2(64, 218)
+
+[node name="picket_3" parent="." instance=ExtResource("picket")]
+position = Vector2(106, 218)
+
+[node name="picket_4" parent="." instance=ExtResource("picket")]
+position = Vector2(207, 218)
+
+[node name="picket_5" parent="." instance=ExtResource("picket")]
+position = Vector2(249, 218)
+
+[node name="plant_6" parent="." instance=ExtResource("plant")]
+position = Vector2(187, 209)
+
+[node name="cherry_7" parent="." instance=ExtResource("cherry")]
+position = Vector2(297, 108)
+
+[node name="hedge_8" parent="." instance=ExtResource("hedge")]
+position = Vector2(49, 66)
+
+[node name="hedge_9" parent="." instance=ExtResource("hedge")]
+position = Vector2(96, 66)
+
+[node name="hedge_10" parent="." instance=ExtResource("hedge")]
+position = Vector2(230, 67)
+
+[node name="hedge_11" parent="." instance=ExtResource("hedge")]
+position = Vector2(278, 67)
+
+[node name="oak_12" parent="." instance=ExtResource("oak")]
+position = Vector2(53, 102)
+
+[node name="cafe_table_13" parent="." instance=ExtResource("cafe_table")]
+position = Vector2(335, 237)
+
+[node name="chair_14" parent="." instance=ExtResource("chair")]
+position = Vector2(312, 240)
+
+[node name="chair_15" parent="." instance=ExtResource("chair")]
+position = Vector2(357, 240)
+
+[node name="cafe_table_16" parent="." instance=ExtResource("cafe_table")]
+position = Vector2(473, 245)
+
+[node name="chair_17" parent="." instance=ExtResource("chair")]
+position = Vector2(493, 249)
+
+[node name="flowerbox_18" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(312, 264)
+
+[node name="flowerbox_19" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(484, 270)
+
+[node name="lamp_20" parent="." instance=ExtResource("lamp")]
+position = Vector2(275, 272)
+
+[node name="lamp_21" parent="." instance=ExtResource("lamp")]
+position = Vector2(516, 271)
+
+[node name="cherry_22" parent="." instance=ExtResource("cherry")]
+position = Vector2(545, 158)
+
+[node name="cherry_23" parent="." instance=ExtResource("cherry")]
+position = Vector2(594, 158)
+
+[node name="fountain_24" parent="." instance=ExtResource("fountain")]
+position = Vector2(566, 238)
+
+[node name="bench_25" parent="." instance=ExtResource("bench")]
+position = Vector2(539, 244)
+
+[node name="lamp_26" parent="." instance=ExtResource("lamp")]
+position = Vector2(586, 267)
+
+[node name="produce_27" parent="." instance=ExtResource("produce")]
+position = Vector2(699, 224)
+
+[node name="produce_28" parent="." instance=ExtResource("produce")]
+position = Vector2(740, 229)
+
+[node name="flowerbox_29" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(988, 218)
+
+[node name="bouquet_30" parent="." instance=ExtResource("bouquet")]
+position = Vector2(1127, 222)
+
+[node name="cherry_31" parent="." instance=ExtResource("cherry")]
+position = Vector2(937, 150)
+
+[node name="oak_32" parent="." instance=ExtResource("oak")]
+position = Vector2(1168, 146)
+
+[node name="hedge_33" parent="." instance=ExtResource("hedge")]
+position = Vector2(941, 218)
+
+[node name="lamp_34" parent="." instance=ExtResource("lamp")]
+position = Vector2(958, 257)
+
+[node name="oak_35" parent="." instance=ExtResource("oak")]
+position = Vector2(72, 435)
+
+[node name="oak_36" parent="." instance=ExtResource("oak")]
+position = Vector2(170, 439)
+
+[node name="cherry_37" parent="." instance=ExtResource("cherry")]
+position = Vector2(262, 465)
+
+[node name="van_38" parent="." instance=ExtResource("van")]
+position = Vector2(389, 381)
+
+[node name="lamp_39" parent="." instance=ExtResource("lamp")]
+position = Vector2(468, 439)
+
+[node name="cherry_40" parent="." instance=ExtResource("cherry")]
+position = Vector2(503, 483)
+
+[node name="oak_41" parent="." instance=ExtResource("oak")]
+position = Vector2(47, 584)
+
+[node name="picket_42" parent="." instance=ExtResource("picket")]
+position = Vector2(68, 637)
+
+[node name="picket_43" parent="." instance=ExtResource("picket")]
+position = Vector2(108, 637)
+
+[node name="picket_44" parent="." instance=ExtResource("picket")]
+position = Vector2(199, 637)
+
+[node name="picket_45" parent="." instance=ExtResource("picket")]
+position = Vector2(241, 637)
+
+[node name="cafe_table_46" parent="." instance=ExtResource("cafe_table")]
+position = Vector2(311, 625)
+
+[node name="chair_47" parent="." instance=ExtResource("chair")]
+position = Vector2(283, 628)
+
+[node name="chair_48" parent="." instance=ExtResource("chair")]
+position = Vector2(341, 631)
+
+[node name="flowerbox_49" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(295, 649)
+
+[node name="flowerbox_50" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(465, 650)
+
+[node name="lamp_51" parent="." instance=ExtResource("lamp")]
+position = Vector2(475, 621)
+
+[node name="lamp_52" parent="." instance=ExtResource("lamp")]
+position = Vector2(751, 652)
+
+[node name="flowerbox_53" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(784, 638)
+
+[node name="cherry_54" parent="." instance=ExtResource("cherry")]
+position = Vector2(831, 574)
+
+[node name="picket_55" parent="." instance=ExtResource("picket")]
+position = Vector2(850, 651)
+
+[node name="flowerbox_56" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(961, 612)
+
+[node name="cherry_57" parent="." instance=ExtResource("cherry")]
+position = Vector2(980, 532)
+
+[node name="hedge_58" parent="." instance=ExtResource("hedge")]
+position = Vector2(990, 642)
+
+[node name="hedge_59" parent="." instance=ExtResource("hedge")]
+position = Vector2(1096, 642)
+
+[node name="oak_60" parent="." instance=ExtResource("oak")]
+position = Vector2(1121, 534)
+
+[node name="picket_61" parent="." instance=ExtResource("picket")]
+position = Vector2(1123, 653)
+
+[node name="plant_62" parent="." instance=ExtResource("plant")]
+position = Vector2(1216, 632)
+
+[node name="oak_63" parent="." instance=ExtResource("oak")]
+position = Vector2(842, 318)
+
+[node name="oak_64" parent="." instance=ExtResource("oak")]
+position = Vector2(902, 311)
+
+[node name="cherry_65" parent="." instance=ExtResource("cherry")]
+position = Vector2(1000, 313)
+
+[node name="oak_66" parent="." instance=ExtResource("oak")]
+position = Vector2(1173, 319)
+
+[node name="oak_67" parent="." instance=ExtResource("oak")]
+position = Vector2(1190, 434)
+
+[node name="cherry_68" parent="." instance=ExtResource("cherry")]
+position = Vector2(834, 451)
+
+[node name="oak_69" parent="." instance=ExtResource("oak")]
+position = Vector2(948, 462)
+
+[node name="cherry_70" parent="." instance=ExtResource("cherry")]
+position = Vector2(1043, 465)
+
+[node name="bench_71" parent="." instance=ExtResource("bench")]
+position = Vector2(870, 401)
+
+[node name="bench_72" parent="." instance=ExtResource("bench")]
+position = Vector2(1014, 371)
+
+[node name="bench_73" parent="." instance=ExtResource("bench")]
+position = Vector2(1168, 397)
+
+[node name="flowerbox_74" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(847, 337)
+
+[node name="flowerbox_75" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(1024, 335)
+
+[node name="hedge_76" parent="." instance=ExtResource("hedge")]
+position = Vector2(854, 291)
+
+[node name="hedge_77" parent="." instance=ExtResource("hedge")]
+position = Vector2(901, 291)
+
+[node name="hedge_78" parent="." instance=ExtResource("hedge")]
+position = Vector2(1070, 298)
+
+[node name="hedge_79" parent="." instance=ExtResource("hedge")]
+position = Vector2(1117, 298)
+
+[node name="lamp_80" parent="." instance=ExtResource("lamp")]
+position = Vector2(849, 424)
+
+[node name="lamp_81" parent="." instance=ExtResource("lamp")]
+position = Vector2(1190, 359)
+
+[node name="flowerbox_82" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(992, 435)
+[node name="Mailbox" parent="." instance=ExtResource("mail")]
+position = Vector2(114, 243)
+[node name="Bulletin" parent="." instance=ExtResource("sign")]
+position = Vector2(593, 236)
+[node name="CoastSign" parent="." instance=ExtResource("sign")]
+position = Vector2(1220, 334)

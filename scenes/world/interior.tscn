@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/world_scene.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/world/room_exit.tscn" id="2_exit"]
 
 [node name="CityInterior" type="Node2D"]
 script = ExtResource("1_world")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
+
+[node name="RoomExit" parent="." instance=ExtResource("2_exit")]
+position = Vector2(320, 310)
+
+[node name="BeachArrival" type="Marker2D" parent="."]
+position = Vector2(320, 285)

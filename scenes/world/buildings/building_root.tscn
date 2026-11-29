@@ -1,19 +1,27 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/building_instance.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/door_trigger.tscn" id="2_door"]
 
-[node name="BuildingRoot" type="Node2D"]
+[node name="BuildingRoot" type="Node2D" groups=["building_facades"]]
 script = ExtResource("1_script")
 
 [node name="Facade" type="Sprite2D" parent="."]
 texture_filter = 1
+centered = false
 
-[node name="Doorway" type="Marker2D" parent="."]
+[node name="CollisionBody" type="StaticBody2D" parent="." groups=["world_collision"]]
+collision_layer = 1
+collision_mask = 0
 
-[node name="CollisionBody" type="StaticBody2D" parent="."]
+[node name="Footprint" type="CollisionPolygon2D" parent="CollisionBody"]
 
-[node name="TopWall" type="CollisionShape2D" parent="CollisionBody"]
+[node name="EntranceTrigger" parent="." instance=ExtResource("2_door")]
 
-[node name="LeftWall" type="CollisionShape2D" parent="CollisionBody"]
+[node name="ExteriorReturnPosition" type="Marker2D" parent="EntranceTrigger"]
+position = Vector2(0, 42)
 
-[node name="RightWall" type="CollisionShape2D" parent="CollisionBody"]
+[node name="EaveShadow" type="Polygon2D" parent="."]
+z_index = -2
+polygon = PackedVector2Array(-40,-6, 40,-6, 45,4, -36,4)
+color = Color(0.14,0.13,0.16,0.21)

@@ -1,14 +1,13 @@
 extends Control
 ## Read-only, data-driven relationship status and history interface.
 
-const STAT_LABELS := {"love":"Love", "affection":"Affection", "trust":"Trust", "attraction":"Attraction", "intimacy":"Intimacy", "corruption":"Corruption", "loyalty":"Loyalty", "jealousy":"Jealousy"}
-const TAB_NAMES := ["Overview", "Relationship Stats", "Action History", "Partner History", "Events and Quests", "Gallery"]
+const TAB_NAMES := ["Resumo", "Relação", "Ações", "Parceiros", "Eventos e missões", "Galeria"]
 var heroine_ids: Array[String] = []
 var selected_heroine := ""
 var selected_tab := 0
 var body_box: VBoxContainer
 var heroine_picker: OptionButton
-var tab_row: HBoxContainer
+var tab_row: HFlowContainer
 var partner_heroine_filter: OptionButton
 var partner_filter: OptionButton
 var category_filter: OptionButton
@@ -51,7 +50,7 @@ func _build() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var character_label := Label.new()
-	character_label.text = "Heroine"
+	character_label.text = "Heroína"
 	header.add_child(character_label)
 	heroine_picker = OptionButton.new()
 	heroine_picker.custom_minimum_size.x = 125
@@ -62,21 +61,24 @@ func _build() -> void:
 	heroine_picker.item_selected.connect(_select_heroine)
 	header.add_child(heroine_picker)
 	var close := Button.new()
-	close.text = "Close (H / Esc)"
+	close.text = "Fechar"
 	close.pressed.connect(GameManager.close_panel)
 	header.add_child(close)
-	tab_row = HBoxContainer.new()
+	heroine_picker.grab_focus()
+	tab_row = HFlowContainer.new()
 	root.add_child(tab_row)
 	for index in TAB_NAMES.size():
 		var button := Button.new()
 		button.text = TAB_NAMES[index]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 9)
+		button.add_theme_font_size_override("font_size", 12)
 		button.pressed.connect(_select_tab.bind(index))
 		tab_row.add_child(button)
 	var divider := HSeparator.new()
 	root.add_child(divider)
 	var scroll := ScrollContainer.new()
+	scroll.focus_mode = Control.FOCUS_ALL
+	scroll.follow_focus = true
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
@@ -84,11 +86,7 @@ func _build() -> void:
 	body_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_box.add_theme_constant_override("separation", 8)
 	scroll.add_child(body_box)
-	var footer := Label.new()
-	footer.text = "History includes completed events the player has discovered. Opening this menu does not alter saves or counters."
-	footer.add_theme_font_size_override("font_size", 8)
-	footer.modulate = Color(0.64, 0.69, 0.78)
-	root.add_child(footer)
+	body_box.resized.connect(scroll.queue_sort, CONNECT_DEFERRED)
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -137,21 +135,21 @@ func _render_overview() -> void:
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(details)
 	_add_label(details, "%s  ·  %d" % [data.get("name", selected_heroine), int(data.get("age", 0))], 17)
-	_add_label(details, "Personality: %s" % str(data.get("personality", "Unknown")), 10, true)
+	_add_label(details, "Personalidade: %s" % str(data.get("personality", "Unknown")), 10, true)
 	var heroine_schedule := HeroineRegistry.get_schedule_entry(selected_heroine, GameManager.minute_of_day)
-	_add_label(details, "Current location: %s" % str(heroine_schedule.get("location", "Unknown")), 10)
-	_add_label(details, "Relationship stage: %s" % RelationshipManager.stage_name(selected_heroine), 10)
+	_add_label(details, "Local atual: %s" % str(heroine_schedule.get("location", "Unknown")), 10)
+	_add_label(details, "Etapa da relação: %s" % RelationshipManager.stage_label(selected_heroine), 10)
 	var totals := RelationshipEventManager.heroine_totals(selected_heroine)
-	_add_label(details, "Completed events: %d" % int(totals.get("total", 0)), 11)
-	_add_label(details, "Unlocked achievements: %d" % _unlocked_count(data), 11)
+	_add_label(details, "Eventos concluídos: %d" % int(totals.get("total", 0)), 11)
+	_add_label(details, "Conquistas liberadas: %d" % _unlocked_count(data), 11)
 	var achievement_names := _unlocked_names(data)
-	_add_label(details, "Milestones: " + (", ".join(achievement_names) if not achievement_names.is_empty() else "None yet"), 9, true)
-	_add_label(details, "Recorded partners: %d" % int(totals.get("partners", 0)), 11)
-	_add_label(details, "Current partners: %d" % int(totals.get("current_partners", 0)), 11)
+	_add_label(details, "Conquistas: " + (", ".join(achievement_names) if not achievement_names.is_empty() else "Nenhuma"), 9, true)
+	_add_label(details, "Parceiros registrados: %d" % int(totals.get("partners", 0)), 11)
+	_add_label(details, "Parceiros atuais: %d" % int(totals.get("current_partners", 0)), 11)
 	var quests: Array[String] = []
 	for quest in data.get("quest_data", []):
 		if GameManager.completed_quests.has(str(quest.get("id", ""))): quests.append(str(quest.get("title", quest.get("id", ""))))
-	_add_label(details, "Completed milestones: " + (", ".join(quests) if not quests.is_empty() else "None yet"), 9, true)
+	_add_label(details, "Marcos alcançados: " + (", ".join(quests) if not quests.is_empty() else "Nenhuma"), 9, true)
 
 func _unlocked_count(data: Dictionary) -> int:
 	return _unlocked_names(data).size()
@@ -171,13 +169,13 @@ func _unlocked_names(data: Dictionary) -> Array[String]:
 
 func _render_relationship_stats() -> void:
 	var data: Dictionary = HeroineRegistry.get_character(selected_heroine)
-	_add_label(body_box, "%s · Relationship Stats" % str(data.get("name", selected_heroine)), 14)
+	_add_label(body_box, "%s · Relação" % str(data.get("name", selected_heroine)), 14)
 	var stats := RelationshipManager.get_stats(selected_heroine)
-	for key in STAT_LABELS:
+	for key in RelationshipManager.STAT_LABELS:
 		var row := HBoxContainer.new()
 		body_box.add_child(row)
 		var label := Label.new()
-		label.text = STAT_LABELS[key]
+		label.text = RelationshipManager.STAT_LABELS[key]
 		label.custom_minimum_size.x = 90
 		row.add_child(label)
 		var bar := ProgressBar.new()
@@ -197,9 +195,9 @@ func _render_relationship_stats() -> void:
 
 func _render_action_history() -> void:
 	var data: Dictionary = HeroineRegistry.get_character(selected_heroine)
-	_add_label(body_box, "%s · Completed action totals" % str(data.get("name", selected_heroine)), 14)
+	_add_label(body_box, "%s · Ações registradas" % str(data.get("name", selected_heroine)), 14)
 	var totals := RelationshipEventManager.heroine_totals(selected_heroine)
-	_add_label(body_box, "Total completed records: %d" % int(totals.total), 12)
+	_add_label(body_box, "Total de registros: %d" % int(totals.total), 12)
 	for category in RelationshipEventManager.categories:
 		var row := HBoxContainer.new()
 		body_box.add_child(row)
@@ -221,21 +219,22 @@ func _render_action_history() -> void:
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(number)
 		create_tween().tween_property(bar, "value", count, 0.32)
-	_add_label(body_box, "Counters are calculated from completed event records. Adult category names are event metadata only.", 9, true)
 
 func _render_partner_history() -> void:
 	var filters := GridContainer.new()
 	filters.columns = 2
 	body_box.add_child(filters)
 	partner_heroine_filter = OptionButton.new()
-	partner_heroine_filter.add_item("All heroines")
+	partner_heroine_filter.add_item("Todas as heroínas")
 	for id in heroine_ids: partner_heroine_filter.add_item(str(HeroineRegistry.get_character(id).get("name", id)))
 	partner_heroine_filter.select(0 if filter_heroine_id == "" else maxi(0, heroine_ids.find(filter_heroine_id) + 1))
 	partner_heroine_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	partner_heroine_filter.item_selected.connect(_partner_filters_changed)
 	filters.add_child(partner_heroine_filter)
 	partner_filter = OptionButton.new()
-	partner_filter.add_item("All partners")
+	partner_filter.fit_to_longest_item = false
+	partner_filter.clip_text = true
+	partner_filter.add_item("Todos os parceiros")
 	for partner in RelationshipEventManager.partner_summaries():
 		partner_filter.add_item("%s (%s)" % [partner.partner_display_name, partner.partner_type])
 		partner_filter.set_item_metadata(partner_filter.item_count - 1, partner.partner_id)
@@ -244,15 +243,15 @@ func _render_partner_history() -> void:
 	partner_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filters.add_child(partner_filter)
 	category_filter = OptionButton.new()
-	category_filter.add_item("All categories")
+	category_filter.add_item("Todas as categorias")
 	for category in RelationshipEventManager.categories: category_filter.add_item(category)
 	if filter_category != "": category_filter.select(RelationshipEventManager.categories.find(filter_category) + 1)
 	category_filter.item_selected.connect(_partner_filters_changed)
 	category_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filters.add_child(category_filter)
 	partner_sort = OptionButton.new()
-	partner_sort.add_item("Most events")
-	partner_sort.add_item("Name A–Z")
+	partner_sort.add_item("Mais eventos")
+	partner_sort.add_item("Nome (A–Z)")
 	partner_sort.select(1 if sort_by_name else 0)
 	partner_sort.item_selected.connect(_partner_filters_changed)
 	partner_sort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -271,7 +270,7 @@ func _render_partner_rows() -> void:
 	var partners := RelationshipEventManager.partner_summaries(filter_heroine_id, filter_partner_id, filter_category)
 	if sort_by_name: partners.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.partner_display_name).to_lower() < str(b.partner_display_name).to_lower())
 	if partners.is_empty():
-		_add_label(body_box, "No discovered, completed partner events match these filters.", 11)
+		_add_label(body_box, "Nenhum registro corresponde aos filtros.", 11)
 		return
 	for partner in partners:
 		var card := PanelContainer.new()
@@ -279,11 +278,11 @@ func _render_partner_rows() -> void:
 		body_box.add_child(card)
 		var content := VBoxContainer.new()
 		card.add_child(content)
-		_add_label(content, "%s · %s · %s · %d events" % [partner.partner_display_name, partner.partner_type, partner.partner_status, int(partner.total)], 12)
+		_add_label(content, "%s · %s · %s · %d eventos" % [partner.partner_display_name, partner.partner_type, partner.partner_status, int(partner.total)], 12)
 		var first: Dictionary = partner.first_record
 		var last: Dictionary = partner.last_record
-		_add_label(content, "First: Day %s · %s · %s   |   Latest: Day %s · %s · %s" % [str(first.in_game_day), str(first.in_game_time), str(first.location_id), str(last.in_game_day), str(last.in_game_time), str(last.location_id)], 9)
-		_add_label(content, "Heroines: %s" % _heroine_names(partner.heroine_ids), 9)
+		_add_label(content, "Primeiro: dia %s · %s · %s   |   Último: dia %s · %s · %s" % [str(first.in_game_day), str(first.in_game_time), str(first.location_id), str(last.in_game_day), str(last.in_game_time), str(last.location_id)], 9)
+		_add_label(content, "Heroínas: %s" % _heroine_names(partner.heroine_ids), 9)
 		for action_category in RelationshipEventManager.categories:
 			var count := int(partner.get(action_category, 0))
 			_add_label(content, "%s: %dx" % [action_category, count], 9)
@@ -300,14 +299,14 @@ func _render_events_and_quests() -> void:
 	var event_header := HBoxContainer.new()
 	body_box.add_child(event_header)
 	var heading := Label.new()
-	heading.text = "Discovered completed events"
+	heading.text = "Eventos concluídos"
 	heading.add_theme_font_size_override("font_size", 14)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	event_header.add_child(heading)
 	var event_sort := OptionButton.new()
-	event_sort.add_item("Newest first")
-	event_sort.add_item("Oldest first")
-	event_sort.add_item("Category")
+	event_sort.add_item("Mais recentes")
+	event_sort.add_item("Mais antigos")
+	event_sort.add_item("Categoria")
 	event_sort.select(event_sort_mode)
 	event_sort.item_selected.connect(_event_sort_changed)
 	event_header.add_child(event_sort)
@@ -325,28 +324,27 @@ func _render_events_and_quests() -> void:
 			var b_time := str(b.get("in_game_time", ""))
 			if event_sort_mode == 0: return a_time > b_time
 			return a_time < b_time)
-	if records.is_empty(): _add_label(body_box, "No completed events discovered yet.", 10)
+	if records.is_empty(): _add_label(body_box, "Nenhum evento concluído.", 10)
 	for record in records:
 		var source_id := str(record.get("source_event_id", ""))
 		var source: Dictionary = EventManager.events.get(source_id, {})
-		_add_label(body_box, "Day %d · %s · %s · %s" % [int(record.in_game_day), str(record.in_game_time), str(record.event_category), str(source.get("title", source_id))], 10)
-	_add_label(body_box, "Completed quests", 14)
+		_add_label(body_box, "Dia %d · %s · %s · %s" % [int(record.in_game_day), str(record.in_game_time), str(record.event_category), str(source.get("title", source_id))], 10)
+	_add_label(body_box, "Missões concluídas", 14)
 	var visible_count := 0
 	for quest in data.get("quest_data", []):
 		if GameManager.completed_quests.has(str(quest.get("id", ""))):
 			_add_label(body_box, "✓ " + str(quest.get("title", quest.get("id", ""))), 10)
 			visible_count += 1
-	if visible_count == 0: _add_label(body_box, "No completed quests yet.", 10)
-	_add_label(body_box, "Unfinished narrative and gallery content stays hidden until discovered.", 9, true)
+	if visible_count == 0: _add_label(body_box, "Nenhuma missão concluída.", 10)
 
 func _event_sort_changed(index: int) -> void:
 	event_sort_mode = index
 	_render_tab()
 
 func _render_gallery() -> void:
-	_add_label(body_box, "Discovered heroine profiles", 14)
+	_add_label(body_box, "Perfis das heroínas", 14)
 	var open_gallery := Button.new()
-	open_gallery.text = "Open Character and Event Illustration Gallery"
+	open_gallery.text = "Open Character and Event Illustration Galeria"
 	open_gallery.pressed.connect(_open_cg_gallery)
 	body_box.add_child(open_gallery)
 	for heroine_id in heroine_ids:
@@ -364,19 +362,20 @@ func _render_gallery() -> void:
 		portrait.texture = load(str(data.get("portrait_texture_path", ""))) as Texture2D
 		row.add_child(portrait)
 		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(details)
-		_add_label(details, "%s · %d · %s" % [data.get("name", heroine_id), int(data.get("age", 0)), RelationshipManager.stage_name(heroine_id)], 12)
+		_add_label(details, "%s · %d · %s" % [data.get("name", heroine_id), int(data.get("age", 0)), RelationshipManager.stage_label(heroine_id)], 12)
 		_add_label(details, str(data.get("personality", "")), 9, true)
-		_add_label(details, "Known places: %d · Completed events: %d" % [GameManager.discovered.size(), int(RelationshipEventManager.heroine_totals(heroine_id).total)], 9)
+		_add_label(details, "Locais conhecidos: %d · Eventos concluídos: %d" % [GameManager.discovered.size(), int(RelationshipEventManager.heroine_totals(heroine_id).total)], 9)
 
 func _open_cg_gallery() -> void:
 	var hud := get_tree().get_first_node_in_group("game_hud")
 	if hud and hud.has_method("show_cg_gallery"): hud.show_cg_gallery()
 
-func _add_label(parent: Node, text_value: String, font_size := 10, wrap := false) -> Label:
+func _add_label(parent: Node, text_value: String, font_size := 10, _wrap := false) -> Label:
 	var label := Label.new()
 	label.text = text_value
-	label.add_theme_font_size_override("font_size", font_size)
-	if wrap: label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", maxi(12, font_size))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(label)
 	return label

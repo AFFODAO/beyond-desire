@@ -8,8 +8,10 @@ script = ExtResource("1_hud")
 [node name="Prompt" type="Label" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 328.0
-offset_bottom = 352.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -32.0
+offset_bottom = -8.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 14
 text = ""

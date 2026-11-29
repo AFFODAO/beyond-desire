@@ -7,14 +7,14 @@
   "likes": ["Chá de jasmim", "Romances", "Conversas tranquilas"],
   "dislikes": ["Desperdício de comida", "Lugares muito barulhentos"],
   "current_location": "Casa da Yuna",
-  "home_position": [1002, 680],
+  "home_position": [906, 678],
   "daily_schedule": [
-    {"from": 0, "to": 420, "location": "Casa da Yuna", "place_id": "home", "position": [1002, 680], "route": [[1220, 680]]},
-    {"from": 420, "to": 540, "location": "Rua principal", "place_id": "street", "position": [584, 240], "route": [[1220, 680], [1220, 480], [650, 480], [650, 258]]},
+    {"from": 0, "to": 420, "location": "Casa da Yuna", "place_id": "home", "position": [906, 678], "route": [[1220, 680]]},
+    {"from": 420, "to": 540, "location": "Rua principal", "place_id": "street", "position": [612, 248], "route": [[650, 678], [650, 480], [650, 258]]},
     {"from": 540, "to": 1020, "location": "Café da Esquina", "place_id": "cafe", "position": [438, 258], "route": [[650, 258], [438, 258]]},
     {"from": 1020, "to": 1260, "location": "Parque", "place_id": "park", "position": [944, 390], "route": [[650, 258], [650, 390], [944, 390]], "requires_heroine_flag": "partner_commitment"},
-    {"from": 1020, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [584, 220], "route": [[650, 258], [584, 240]]},
-    {"from": 1260, "to": 1440, "location": "Casa da Yuna", "place_id": "home", "position": [1002, 680], "route": [[650, 480], [1220, 480], [1220, 680]]}
+    {"from": 1020, "to": 1260, "location": "Praça da Cidade", "place_id": "square", "position": [604, 217], "route": [[650, 258], [612, 248]]},
+    {"from": 1260, "to": 1440, "location": "Casa da Yuna", "place_id": "home", "position": [906, 678], "route": [[650, 480], [650, 678]]}
   ],
   "relationship_variables": {"love": 0, "affection": 0, "trust": 0, "attraction": 0, "intimacy": 0, "corruption": 0, "loyalty": 0, "jealousy": 0, "familiarity": 0},
   "action_reactions": {"gift": {"familiarity": 1}, "shared_activity": {"affection": 4, "trust": 4, "familiarity": 4}, "date": {"love": 4, "attraction": 3, "affection": 5, "trust": 4, "intimacy": 1}, "important_decision": {"trust": 6, "loyalty": 4}, "story_conflict": {"trust": -5, "loyalty": -4, "jealousy": 1, "corruption": 3}, "honest_confession": {"trust": 5, "loyalty": 3, "corruption": -1}},

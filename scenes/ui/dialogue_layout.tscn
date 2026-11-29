@@ -1,0 +1,77 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.072, 0.076, 0.118, 0.98)
+border_color = Color(0.83, 0.66, 0.49, 1)
+border_width_top = 2
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[node name="DialogueFrame" type="PanelContainer"]
+anchor_left = 0.025
+anchor_right = 0.975
+anchor_top = 0.20
+anchor_bottom = 0.975
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 14
+
+[node name="Portrait" type="TextureRect" parent="Row"]
+custom_minimum_size = Vector2(108, 0)
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Row"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Speaker" type="Label" parent="Row/Column"]
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.84, 0.66, 1)
+autowrap_mode = 3
+
+[node name="Conversation" type="ScrollContainer" parent="Row/Column"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+follow_focus = true
+focus_mode = 2
+
+[node name="Flow" type="VBoxContainer" parent="Row/Column/Conversation"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Text" type="Label" parent="Row/Column/Conversation/Flow"]
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+
+[node name="Choices" type="VBoxContainer" parent="Row/Column/Conversation/Flow"]
+
+[node name="History" type="ScrollContainer" parent="Row/Column"]
+visible = false
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+focus_mode = 2
+
+[node name="Transcript" type="Label" parent="Row/Column/History"]
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 14
+
+[node name="Actions" type="HBoxContainer" parent="Row/Column"]
+alignment = 2
+
+[node name="History" type="Button" parent="Row/Column/Actions"]
+text = "Histórico"
+
+[node name="Next" type="Button" parent="Row/Column/Actions"]
+text = "Continuar"
+
+[node name="Close" type="Button" parent="Row/Column/Actions"]
+text = "Fechar"

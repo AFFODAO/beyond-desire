@@ -12,6 +12,10 @@ var body_label: Label
 var speaker_label: Label
 var next_button: Button
 var choice_box: VBoxContainer
+var frame: PanelContainer
+var conversation: ScrollContainer
+var history: ScrollContainer
+var history_button: Button
 var history_label: Label
 var portrait_view: TextureRect
 var event_id := ""
@@ -41,6 +45,8 @@ func configure(data: Dictionary, key: String) -> void:
 	event_data = {}
 	presentation_mode = "dialogue"
 
+var preview_only := false
+
 func configure_event(data: Dictionary, event: Dictionary) -> void:
 	heroine = data
 	heroine_id = str(data.get("id", ""))
@@ -60,52 +66,34 @@ func _build() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	if presentation_mode == "fade_to_black": create_tween().tween_property(shade, "color:a", 0.64, 0.75)
-	var frame := PanelContainer.new()
-	frame.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	frame.position = Vector2(-302, -205)
-	frame.custom_minimum_size = Vector2(604, 200) if event_id == "" else Vector2(620, 206)
-	frame.size = frame.custom_minimum_size
+	frame = preload("res://scenes/ui/dialogue_layout.tscn").instantiate() as PanelContainer
 	add_child(frame)
-	var row := HBoxContainer.new()
-	frame.add_child(row)
-	portrait_view = TextureRect.new()
-	portrait_view.custom_minimum_size = Vector2(112, 140) if event_id == "" else Vector2(128, 160)
+	var column := frame.get_node("Row/Column")
+	portrait_view = frame.get_node("Row/Portrait")
 	portrait_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	portrait_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait_view.texture = _portrait_for_expression(str(event_data.get("expression", "neutral")))
-	row.add_child(portrait_view)
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(content)
-	speaker_label = Label.new()
-	speaker_label.text = "%s  ·  %d anos" % [heroine.get("name", ""), int(heroine.get("age", 0))]
-	content.add_child(speaker_label)
-	body_label = Label.new()
-	body_label.custom_minimum_size = Vector2(450, 74)
-	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(body_label)
-	choice_box = VBoxContainer.new()
-	content.add_child(choice_box)
-	var actions := HBoxContainer.new()
-	content.add_child(actions)
-	var history_button := Button.new()
-	history_button.text = "Histórico"
+	speaker_label = column.get_node("Speaker")
+	speaker_label.text = str(heroine.get("name", ""))
+	if heroine.has("age"): speaker_label.text += "  ·  %d anos" % int(heroine.age)
+	if preview_only: speaker_label.text += "  ·  Prévia"
+	conversation = column.get_node("Conversation")
+	body_label = conversation.get_node("Flow/Text")
+	choice_box = conversation.get_node("Flow/Choices")
+	# Wrapped controls settle after the container measures its content.
+	choice_box.get_parent().resized.connect(conversation.queue_sort, CONNECT_DEFERRED)
+	history = column.get_node("History")
+	history_label = history.get_node("Transcript")
+	history_label.resized.connect(history.queue_sort, CONNECT_DEFERRED)
+	choice_box.get_parent().minimum_size_changed.connect(_fit_frame, CONNECT_DEFERRED)
+	history_label.minimum_size_changed.connect(_fit_frame, CONNECT_DEFERRED)
+	resized.connect(_fit_frame, CONNECT_DEFERRED)
+	history_button = column.get_node("Actions/History")
 	history_button.pressed.connect(_toggle_history)
-	actions.add_child(history_button)
-	next_button = Button.new()
-	next_button.text = "Continuar  ›"
+	next_button = column.get_node("Actions/Next")
 	next_button.pressed.connect(_advance)
-	actions.add_child(next_button)
-	var close_button := Button.new()
-	close_button.text = "Fechar"
-	if event_id != "": close_button.pressed.connect(_return_to_exploration)
-	else: close_button.pressed.connect(GameManager.close_panel)
-	actions.add_child(close_button)
-	history_label = Label.new()
-	history_label.visible = false
-	history_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(history_label)
+	var close: Button = column.get_node("Actions/Close")
+	close.pressed.connect(_return_to_exploration)
+	next_button.grab_focus()
 	if event_id != "":
 		music_player = AudioStreamPlayer.new()
 		add_child(music_player)
@@ -119,6 +107,13 @@ func _build() -> void:
 		add_child(fade_overlay)
 		create_tween().tween_property(fade_overlay, "color:a", 0.0, 0.5)
 	_show_line()
+
+func _fit_frame() -> void:
+	if not is_instance_valid(history_label) or size.y <= 0: return
+	var document := history_label as Control if history.visible else choice_box.get_parent() as Control
+	var chrome := frame.size.y - conversation.size.y if not history.visible else frame.size.y - history.size.y
+	var height := clampf(document.get_combined_minimum_size().y + chrome, size.y * 0.56, size.y * (0.72 if event_id != "" else 0.86))
+	frame.anchor_top = frame.anchor_bottom - height / size.y
 
 func _build_event_backdrop() -> void:
 	if presentation_mode == "fade_to_black":
@@ -155,6 +150,9 @@ func _start_event_audio() -> void:
 		music_player.play()
 	var effect_path := str(event_data.get("sound_effect_path", ""))
 	if effect_path != "" and ResourceLoader.exists(effect_path):
+		if not effect_player:
+			effect_player = AudioStreamPlayer.new()
+			add_child(effect_player)
 		effect_player.stream = load(effect_path) as AudioStream
 		effect_player.play()
 
@@ -162,19 +160,25 @@ func _process(delta: float) -> void:
 	if line_index >= lines.size() or choice_box.get_child_count() > 0: return
 	visible_count = minf(float(str(lines[line_index]).length()), visible_count + delta * 52.0)
 	body_label.visible_characters = int(visible_count)
-	next_button.disabled = int(visible_count) < str(lines[line_index]).length()
+
 
 func _show_line() -> void:
+	conversation.scroll_vertical = 0
 	if lines.is_empty():
 		_show_choices()
 		return
 	visible_count = 0.0
 	body_label.text = str(lines[line_index])
-	GameManager.append_dialogue_history(str(heroine.get("name", "")), str(lines[line_index]))
+	if not preview_only:
+		GameManager.append_dialogue_history(str(heroine.get("name", "")), str(lines[line_index]))
 	body_label.visible_characters = 0
 	next_button.disabled = false
 
 func _advance() -> void:
+	if history.visible: return
+	if chosen:
+		_return_to_exploration()
+		return
 	if line_index < lines.size() and int(visible_count) < str(lines[line_index]).length():
 		visible_count = str(lines[line_index]).length()
 		body_label.visible_characters = -1
@@ -185,35 +189,44 @@ func _advance() -> void:
 	else: _show_choices()
 
 func _show_choices() -> void:
-	body_label.text = ""
-	next_button.visible = false
+	body_label.visible_characters = -1
+	next_button.disabled = true
 	for choice in choices:
 		if not _choice_is_available(choice): continue
 		var button := Button.new()
 		button.text = str(choice.get("text", "Continuar"))
 		button.pressed.connect(_choose.bind(choice))
-		choice_box.add_child(button)
+		_add_choice(button)
 	if event_id == "":
 		for item_id in GameManager.inventory:
 			var item: Dictionary = EconomyManager.get_item(str(item_id))
 			if item.is_empty() or not bool(item.get("gift", false)) or EconomyManager.quantity(str(item_id)) < 1: continue
 			var gift_button := Button.new()
-			gift_button.text = "Offer %s ×%d" % [str(item.get("name", item_id)), EconomyManager.quantity(str(item_id))]
+			gift_button.text = "Oferecer %s ×%d" % [str(item.get("name", item_id)), EconomyManager.quantity(str(item_id))]
 			gift_button.pressed.connect(_give_gift.bind(str(item_id)))
-			choice_box.add_child(gift_button)
+			_add_choice(gift_button)
 	if choice_box.get_child_count() == 0:
 		var close := Button.new()
-		close.text = "Continue exploring" if event_id != "" else "Encerrar conversa"
+		close.text = "Continuar explorando" if event_id != "" else "Encerrar conversa"
 		if event_id != "": close.pressed.connect(_return_to_exploration)
 		else: close.pressed.connect(GameManager.close_panel)
-		choice_box.add_child(close)
+		_add_choice(close)
+
+func _add_choice(button: Button) -> void:
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 14)
+	choice_box.add_child(button)
+	if choice_box.get_child_count() == 1: button.grab_focus.call_deferred()
 
 func _choose(choice: Dictionary) -> void:
 	if chosen: return
 	chosen = true
 	var response := ""
 	var changes: Dictionary = {}
-	if event_id != "":
+	if preview_only:
+		response = str(choice.get("response", event_data.get("completion_text", "")))
+	elif event_id != "":
 		var result := EventManager.resolve_choice(heroine_id, event_id, choice)
 		if not bool(result.get("ok", false)): chosen = false; return
 		response = str(result.get("response", ""))
@@ -226,15 +239,14 @@ func _choose(choice: Dictionary) -> void:
 	if expression != "": portrait_view.texture = _portrait_for_expression(expression)
 	var effect_path := str(choice.get("sound_effect_path", ""))
 	if effect_path != "" and ResourceLoader.exists(effect_path):
+		if not effect_player:
+			effect_player = AudioStreamPlayer.new()
+			add_child(effect_player)
 		effect_player.stream = load(effect_path) as AudioStream
 		effect_player.play()
 	body_label.text = response + ("\n\n" + _reaction_text(changes) if not changes.is_empty() else "")
 	body_label.visible_characters = -1
-	next_button.visible = false
-	var end_button := Button.new()
-	end_button.text = "Continue exploring"
-	end_button.pressed.connect(_return_to_exploration)
-	choice_box.add_child(end_button)
+	_finish_response()
 
 func _give_gift(item_name: String) -> void:
 	if chosen: return
@@ -245,11 +257,13 @@ func _give_gift(item_name: String) -> void:
 	body_label.text = str(result.get("response", "Obrigada.")) + "\n\n" + _reaction_text(result.get("changes", {}))
 	body_label.visible_characters = -1
 	for button in choice_box.get_children(): button.queue_free()
-	var end_button := Button.new()
-	end_button.text = "Continuar explorando"
-	end_button.pressed.connect(GameManager.close_panel)
-	choice_box.add_child(end_button)
+	_finish_response()
 	GameManager.save_progress()
+
+func _finish_response() -> void:
+	conversation.scroll_vertical = 0
+	next_button.disabled = false
+	next_button.grab_focus()
 
 func _return_to_exploration() -> void:
 	GameManager.active_event_id = ""
@@ -280,12 +294,30 @@ func _choice_is_available(choice: Dictionary) -> bool:
 func _reaction_text(changes: Dictionary) -> String:
 	var parts: Array[String] = []
 	for key in changes:
-		if int(changes[key]) != 0: parts.append("%s %+d" % [key, int(changes[key])])
+		if int(changes[key]) != 0: parts.append("%s %+d" % [RelationshipManager.STAT_LABELS.get(key, key), int(changes[key])])
 	return "Reação: " + (", ".join(PackedStringArray(parts)) if not parts.is_empty() else "neutra")
 
 func _toggle_history() -> void:
-	history_label.visible = not history_label.visible
+	history.visible = not history.visible
+	conversation.visible = not history.visible
+	_fit_frame.call_deferred()
+	history_button.text = "Conversa" if history.visible else "Histórico"
+	next_button.disabled = history.visible or (not chosen and choice_box.get_child_count() > 0)
+	if not history.visible: return
+	history.grab_focus()
 	var entries: Array[String] = []
-	for item in GameManager.dialogue_history.slice(maxi(0, GameManager.dialogue_history.size() - 8)):
-		entries.append("%s %s — %s: %s" % [item.get("day", ""), item.get("time", ""), item.get("speaker", ""), item.get("text", "")])
+	for item in GameManager.dialogue_history:
+		entries.append("Dia %s · %s — %s: %s" % [item.get("day", ""), item.get("time", ""), item.get("speaker", ""), item.get("text", "")])
 	history_label.text = "\n".join(PackedStringArray(entries)) if not entries.is_empty() else "O histórico aparecerá após suas escolhas."
+	history.set_deferred("scroll_vertical", 0)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var scroll := history if history.visible else conversation
+	var step := maxi(1, int(scroll.size.y) - 22)
+	if event.is_action_pressed("ui_page_down", true):
+		scroll.scroll_vertical += step
+	elif event.is_action_pressed("ui_page_up", true):
+		scroll.scroll_vertical -= step
+	else:
+		return
+	get_viewport().set_input_as_handled()

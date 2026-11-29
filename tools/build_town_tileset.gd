@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var texture := load("res://assets/world/terrain/town_atlas.png") as Texture2D
+	var texture := load("res://assets/world/district/textures/streets.png") as Texture2D
 	if texture == null:
 		push_error("Town terrain atlas is not imported yet. Run the editor scan first.")
 		quit(1)
@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = texture
 	atlas.texture_region_size = Vector2i(16, 16)
-	for tile_id in range(22):
+	for tile_id in range(texture.get_width() / 16):
 		atlas.create_tile(Vector2i(tile_id, 0))
 	var tile_set := TileSet.new()
 	tile_set.tile_size = Vector2i(16, 16)

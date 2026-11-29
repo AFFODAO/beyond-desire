@@ -10,6 +10,7 @@ class_name CityNPC
 const RESIDENT_APPEARANCES := ["resident_auburn", "resident_mustard", "resident_plum"]
 @export var dialogue := "Que bom encontrar você por aqui."
 var heroine_data: Dictionary = {}
+var indoor_anchor: Marker2D
 var current_location_label := ""
 var facing := Vector2.DOWN
 var _route: Array[Vector2] = []
@@ -39,7 +40,11 @@ func _ready() -> void:
 			if packed:
 				_world_sprite = packed.instantiate()
 				add_child(_world_sprite)
-	if heroine_id != "" and GameManager.current_location == "heroine_" + heroine_id:
+	if indoor_anchor:
+		global_position = indoor_anchor.global_position
+		current_location_label = GameManager.current_title
+		_indoors = true
+	elif heroine_id != "" and GameManager.current_location == "heroine_" + heroine_id:
 		position = Vector2(358, 207)
 		_indoors = true
 	elif heroine_id != "" and get_tree().current_scene.get("exterior") != true:
@@ -85,7 +90,7 @@ func _physics_process(delta: float) -> void:
 		if wanted_mode != _schedule_mode:
 			_schedule_mode = wanted_mode
 			_update_schedule()
-	while _route_index < _route.size() and position.distance_to(_route[_route_index]) < 6.0:
+	while _route_index < _route.size() and position.distance_to(_route[_route_index]) < 1.5:
 		_route_index += 1
 	if _route_index >= _route.size():
 		velocity = Vector2.ZERO
@@ -98,11 +103,11 @@ func _physics_process(delta: float) -> void:
 	var move_direction := offset.normalized()
 	# Fixed schedule routes remain authoritative, but a local steering choice
 	# lets an NPC slide around a prop or a crowded corner instead of wedging.
-	if test_move(global_transform, move_direction * 12.0):
+	if test_move(global_transform, move_direction * minf(12.0, offset.length())):
 		var candidates := [move_direction.rotated(PI / 3.0), move_direction.rotated(-PI / 3.0), move_direction.rotated(PI / 2.0), move_direction.rotated(-PI / 2.0)]
 		var best_score := INF
 		for candidate in candidates:
-			if test_move(global_transform, candidate * 12.0):
+			if test_move(global_transform, candidate * minf(12.0, offset.length())):
 				continue
 			var score: float = (position + candidate * 20.0).distance_squared_to(_route[_route_index])
 			if score < best_score:
@@ -155,6 +160,9 @@ func _apply_schedule(entry: Dictionary, place_immediately := false) -> void:
 		return
 	_route = HeroineRegistry.vector_array_from_data(entry.get("route", []))
 	_route.append(target)
+	var world := get_tree().current_scene
+	if world and world.has_method("schedule_path") and world.exterior:
+		_route = world.schedule_path(self, _route)
 	_route_index = 0
 	_blocked_seconds = 0.0
 

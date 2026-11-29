@@ -2,7 +2,9 @@ extends Node
 ## Independent, bounded relationship tracks and story-led relationship stages.
 
 const STAT_KEYS := ["love", "affection", "trust", "attraction", "intimacy", "corruption", "loyalty", "jealousy", "familiarity"]
+const STAT_LABELS := {"love":"Amor", "affection":"Afeto", "trust":"Confiança", "attraction":"Atração", "intimacy":"Intimidade", "corruption":"Corrupção", "loyalty":"Lealdade", "jealousy":"Ciúme", "familiarity":"Familiaridade"}
 const STAGES := ["Stranger", "Acquaintance", "Friend", "Close Friend", "Romantic Interest", "Partner"]
+const STAGE_LABELS := ["Desconhecidos", "Conhecidos", "Amizade", "Amizade próxima", "Interesse romântico", "Relacionamento"]
 const GIFT_IDS := {
 	"Café gelado": "iced_coffee",
 	"Chá de jasmim": "jasmine_tea",
@@ -10,6 +12,9 @@ const GIFT_IDS := {
 	"Ingresso de show": "concert_ticket",
 	"Cartão-postal": "postcard"
 }
+
+func stage_label(heroine_id: String) -> String:
+	return STAGE_LABELS[stage_rank(heroine_id)]
 
 func get_stats(heroine_id: String) -> Dictionary:
 	var data: Dictionary = HeroineRegistry.get_character(heroine_id)
@@ -110,6 +115,8 @@ func complete_quest(heroine_id: String, quest_id: String) -> bool:
 func stage_rank(heroine_id: String) -> int:
 	var data: Dictionary = HeroineRegistry.get_character(heroine_id)
 	if data.is_empty() or int(data.get("age", 0)) < 21: return 0
+	if CheatManager.active and CheatManager.stages.has(heroine_id):
+		return clampi(int(CheatManager.stages[heroine_id]), 0, STAGES.size() - 1)
 	var flags: Dictionary = GameManager.heroine_event_flags.get(heroine_id, {})
 	if bool(flags.get("partner_commitment", false)): return 5
 	if bool(flags.get("romantic_interest_consented", false)): return 4
@@ -135,4 +142,3 @@ func quest_journal_text() -> String:
 			var status := "Concluída" if GameManager.completed_quests.has(quest_id) else ("Disponível" if required == "" or bool(GameManager.story_flags.get(required, false)) else "Ainda não descoberta")
 			lines.append("%s — %s: %s" % [data.get("name", heroine_id), quest.get("title", quest_id), status])
 	return "Diário de missões\n" + ("\n".join(PackedStringArray(lines)) if not lines.is_empty() else "Nenhuma missão disponível.")
-

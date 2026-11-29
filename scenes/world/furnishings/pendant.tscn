@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Texture2D" path="res://assets/world/district/street_details.png" id="art"]
+
+[node name="pendant" type="Node2D"]
+
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("art")
+texture_filter = 1
+centered = false
+position = Vector2(-6, -19)
+region_enabled = true
+region_rect = Rect2(336, 0, 13, 19)

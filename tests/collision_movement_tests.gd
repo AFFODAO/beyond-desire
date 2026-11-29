@@ -26,22 +26,22 @@ func _run() -> void:
 	var expected_buildings := ["protagonist_house", "cafe", "market", "florist", "residential", "restaurant", "arcade", "yuna_house", "reina_house", "akira_house"]
 	for building_id in expected_buildings:
 		var building := actors.get_node(building_id) as PixelBuildingInstance
-		var door := building.get_node("Doorway") as Marker2D
+		var door := building.entrance_trigger
 		player.global_position = door.global_position + Vector2(0, 28)
 		await get_tree().physics_frame
-		assert(not player.test_move(player.global_transform, Vector2(0, -24)), "%s doorway gap remains traversable" % building_id)
+		assert(player.test_move(player.global_transform, Vector2(0, -24)), "%s closed door blocks entry" % building_id)
 		player.global_position = door.global_position + Vector2(32, 28)
 		await get_tree().physics_frame
 		assert(player.test_move(player.global_transform, Vector2(0, -80)), "%s facade blocks beside its doorway" % building_id)
-	var car := actors.get_node("parked_car") as EnvironmentProp
+	var car := actors.find_child("van_*", true, false) as StaticBody2D
 	player.global_position = car.global_position + Vector2(0, 14)
 	await get_tree().physics_frame
 	assert(player.test_move(player.global_transform, Vector2(0, -16)), "Parked car blocks its visible footprint")
-	var tree := _find_prop(actors, "tree")
+	var tree := actors.find_child("oak_*", true, false) as StaticBody2D
 	player.global_position = tree.global_position + Vector2(0, 20)
 	await get_tree().physics_frame
 	assert(player.test_move(player.global_transform, Vector2(0, -24)), "Tree trunk blocks its ground footprint")
-	var bench := _find_prop(actors, "bench")
+	var bench := actors.find_child("bench_*", true, false) as StaticBody2D
 	player.global_position = bench.global_position + Vector2(0, 14)
 	await get_tree().physics_frame
 	assert(player.test_move(player.global_transform, Vector2(0, -16)), "Park bench blocks its ground footprint")
@@ -59,7 +59,7 @@ func _run() -> void:
 	player = actors.get_node("Player") as PlayerCharacter
 	player.global_position = Vector2(320, 303)
 	await get_tree().physics_frame
-	assert(not player.test_move(player.global_transform, Vector2(0, 24)), "Interior exit opening is unobstructed")
+	assert(player.test_move(player.global_transform, Vector2(0, 24)), "Interior door leaf blocks crossing")
 	player.global_position = Vector2(50, 180)
 	await get_tree().physics_frame
 	assert(player.test_move(player.global_transform, Vector2(-30, 0)), "Interior side wall matches room boundary")
@@ -67,8 +67,9 @@ func _run() -> void:
 	await get_tree().physics_frame
 	assert(not player.test_move(player.global_transform, Vector2(0, 1)), "Cafe shop interaction point is reachable")
 	assert(player.test_move(player.global_transform, Vector2(0, -14)), "Cafe counter blocks movement behind the counter")
+	player.position = Vector2(275, 210)
 	var npc := NPC_SCENE.instantiate() as CityNPC
-	npc.position = player.position + Vector2(0, 20)
+	npc.home_position = player.position + Vector2(0, 20)
 	actors.add_child(npc)
 	await get_tree().physics_frame
 	assert(not player.test_move(player.global_transform, Vector2(0, 16)), "NPC body does not form a blocking crowd wall")
@@ -104,7 +105,7 @@ func _run() -> void:
 	player = actors.get_node("Player") as PlayerCharacter
 	player.global_position = Vector2(117, 219)
 	await get_tree().physics_frame
-	assert(player.test_move(player.global_transform, Vector2(0, 1)), "House bed has a compact furniture blocker")
+	assert(player.test_move(Transform2D(0, Vector2(89, 181)), Vector2(37, 0)), "Bed blocks entry through its side")
 	player.global_position = Vector2(190, 205)
 	await get_tree().physics_frame
 	assert(not player.test_move(player.global_transform, Vector2(0, 1)), "Sleep interaction remains accessible beside the bed")
@@ -122,7 +123,7 @@ func _run() -> void:
 		await get_tree().physics_frame
 		actors = interior.get_node("YSortedActors") as Node2D
 		player = actors.get_node("Player") as PlayerCharacter
-		var spawn := Vector2(320, 300) if location == "residential" else Vector2(320, 285)
+		var spawn := Vector2(320, 279)
 		player.global_position = spawn
 		await get_tree().physics_frame
 		assert(not player.test_move(player.global_transform, Vector2(0, 2)), "%s entrance spawn has no furniture overlap" % location)
@@ -141,9 +142,9 @@ func _run() -> void:
 	player.global_position = Vector2(320, 285)
 	await get_tree().physics_frame
 	assert(not player.test_move(player.global_transform, Vector2(0, 24)), "Beach sand path is not blocked by indoor boundaries")
-	player.global_position = Vector2(320, 50)
+	player.global_position = Vector2(320, 105)
 	await get_tree().physics_frame
-	assert(player.test_move(player.global_transform, Vector2(0, 25)), "Beach ocean edge blocks entry into the water")
+	assert(player.test_move(player.global_transform, Vector2(0, -38)), "Beach ocean edge blocks entry into the water")
 	player.global_position = Vector2(12, 200)
 	await get_tree().physics_frame
 	assert(player.test_move(player.global_transform, Vector2(-20, 0)), "Beach left edge prevents leaving the map")
@@ -154,14 +155,6 @@ func _run() -> void:
 
 	print("Collision and movement checks passed: perimeter, 10 facade doors, props, house spawn, all interior spawns, beach shoreline and edges, reachable interactions, actor masks, and NPC obstacle avoidance")
 	get_tree().quit(0)
-
-func _find_prop(parent: Node, requested_id: String) -> EnvironmentProp:
-	for node in parent.find_children("*", "EnvironmentProp", true, false):
-		var prop := node as EnvironmentProp
-		if prop.prop_id == requested_id:
-			return prop
-	assert(false, "Environment prop exists: %s" % requested_id)
-	return null
 
 func _test_npc_obstacle_avoidance() -> void:
 	var wall := StaticBody2D.new()

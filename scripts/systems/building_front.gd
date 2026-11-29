@@ -10,6 +10,8 @@ class_name PixelBuildingFront
 @export var roof_color := Color("76505b")
 
 func _ready() -> void:
-	building_size = Vector2(building_width, building_height)
-	entrance_offset = door_offset
-	super._ready()
+	entrance_trigger.position.x = door_offset
+	footprint.polygon = PackedVector2Array([
+		Vector2(-building_width / 2, -building_height), Vector2(building_width / 2, -building_height),
+		Vector2(building_width / 2, 0), Vector2(-building_width / 2, 0)
+	])

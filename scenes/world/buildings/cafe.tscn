@@ -1,11 +1,24 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
-[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/cafe.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/district/cafe.png" id="2_art"]
 
-[node name="Cafe" instance=ExtResource("1_root")]
+[node name="cafe" instance=ExtResource("1_root")]
 building_id = "cafe"
 display_name = "Café da Esquina"
-building_size = Vector2(174, 150)
-facade_texture = ExtResource("2_art")
-entrance_offset = 6
+
+[node name="Facade" parent="." index="0"]
+position = Vector2(-87, -146)
+texture = ExtResource("2_art")
+
+[node name="Footprint" parent="CollisionBody" index="0"]
+polygon = PackedVector2Array(-78, -85, 78, -85, 78, -2, 12, -2, 12, 0, -12, 0, -12, -2, -78, -2)
+
+[node name="EntranceTrigger" parent="." index="2"]
+position = Vector2(0, 0)
+prompt = "Entrar no café"
+destination_scene = "res://scenes/world/interior.tscn"
+destination_spawn = Vector2(320, 279)
+
+[node name="EaveShadow" parent="." index="3"]
+polygon = PackedVector2Array(-77,-9, 77,-9, 84,3, 79,5, -72,5)

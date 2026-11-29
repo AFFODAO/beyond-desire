@@ -36,27 +36,30 @@ props, actors, and facades in later phases.
 
 ## Architecture and doors
 
-- Storefronts and houses range from **72-228 px wide** (4.5-14.25 tiles) and
-  **142-150 px high** (about 9 tiles). Their authored facade scenes live in
+- Facade images span **108–218 px in width** and **92–159 px in height**.
+  The three southern homes use atlas regions 108–116 px wide. Their scenes live in
   `scenes/world/buildings/`; `building_root.tscn` supplies the y-sort pivot,
-  nearest-filtered facade, doorway marker, and three-piece collision perimeter.
-- Distinct facade source art is stored under
-  `assets/world/buildings/source/`; footprint-sized, nearest-neighbor versions
-  used by scenes live under `assets/world/buildings/processed/`. Re-run
-  `tools/process_building_art.gd` after replacing a source to regenerate the
-  pixel-sized versions. Source and processed art are both game assets.
-- The standard doorway has a **32 px clear collision width** and **58 px clear
-  height**. The `Doorway` marker aligns with the depicted entrance and drives
-  its interaction prompt. Preserve the current outward return-spawn offset.
+  nearest-filtered facade, solid foundation polygon and player approach area.
+- Original facade art is stored under `assets/world/buildings/source/`.
+  The street scenes use proportionally reduced PNGs and the cottage atlas in
+  `assets/world/district/`. Align the door after choosing its atlas region.
+- Place the facade root at the closed sill. Trace the walls and the closed
+  threshold in the same `CollisionBody/Footprint` polygon. Align the
+  `EntranceTrigger` with the depicted door. Its 26 × 21 px area faces the
+  sidewalk. Set the route and interior spawn on the trigger, and place its
+  `ExteriorReturnPosition` marker on clear ground outside the area.
+- Place instances under `YSortedActors` in the street scene. The room exit
+  shares the trigger scene, faces the interior, and has a solid door leaf.
+  F3 shows solids in cyan, approaches in amber and return markers in green.
 - Character occlusion uses each facade root's foot position in the y-sorted
   actor layer. Keep overhanging roofs inside the facade image; do not draw a
   second facade copy in the world background.
 
 ## Props and interiors
 
-- A standard table is about **44 x 23 px**; a bench is about **35 x 18 px**.
-  These sizes are approximately 2-3 tiles wide and remain shorter than an
-  actor. Keep seats and interaction points clear of the door route.
+- The café table occupies a **32 × 37 px** region including the place setting.
+  A dining table uses **46 × 42 px**, and a garden bench uses **42 × 30 px**.
+  Fit the solid footprint to the base. Keep seats clear of the door route.
 - Keep furniture, lamps and small planters on the 16-pixel grid where practical;
   8-pixel half-tile placement is suitable for tighter interiors.
 - Tree foliage can extend outside a tile; place its trunk/ground shadow at the
@@ -69,11 +72,11 @@ props, actors, and facades in later phases.
   reusable scene instead of drawing it from `world_scene.gd`.
 - Keep the main avenue aligned to the town's 16 px grid. Leave its crosswalks,
   park paths, plaza connectors, beach approach, and building thresholds open.
-- Small environmental objects are reusable scenes in `scenes/world/props/`;
-  their pixel atlas is `assets/world/props/environment_props.png`. Place tree
-  and facade roots at the ground contact point for consistent Y sorting.
-- The beach scene has its own sand, shore, and ocean layers. Water advances in
-  timed tile steps, so stationary ground layers do not redraw each frame.
+- Street furniture, trees and interior furnishings live in `scenes/world/furnishings/`.
+  Signs and the mailbox use existing scenes in `scenes/world/props/`. Place
+  the root at the ground contact point for consistent Y sorting.
+- The beach path and sand are painted tiles. The foam and depth bands advance
+  every 0.42 seconds. Water collision uses the same editable shoreline.
 
 ## Camera and perspective
 
@@ -94,12 +97,9 @@ props, actors, and facades in later phases.
   are idle, two walking frames, and (for the player) two running frames.
 - The town now uses a reusable tile atlas and four independent tile layers;
   animated water updates only at its timed frame interval.
-- 72 px heroine-house facades previously placed both windows at the same
-  coordinate and used a nearly full-width sign. Facade details now adapt to
-  narrow widths.
+- Each heroine's house has its own facade, foundation polygon and apron.
 - Character frames varied from roughly 24 px (player) to 32 px (heroine with
   hair). Player/NPC silhouettes were adjusted toward a shared 28-30 px body
   height. Collision capsules and door clearances remain compatible.
-- Interior furnishing is hand-drawn at varied room coordinates rather than
-  using a strict grid; preserve existing layouts and align new additions to
-  16 px or 8 px increments.
+- Room scenes contain their furniture, interaction markers and scheduled
+  visitor positions. Edit the room floor polygon to change its solid perimeter.

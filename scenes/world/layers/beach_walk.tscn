@@ -1,0 +1,90 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/palm.tscn" id="palm"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/lounger.tscn" id="lounger"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/dune.tscn" id="dune"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/rocks.tscn" id="rocks"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/boat.tscn" id="boat"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/bench.tscn" id="bench"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/picket.tscn" id="picket"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/props/town_sign.tscn" id="sign"]
+[node name="BeachWalk" type="Node2D"]
+y_sort_enabled = true
+
+[node name="palm_0" parent="." instance=ExtResource("palm")]
+position = Vector2(53, 195)
+
+[node name="palm_1" parent="." instance=ExtResource("palm")]
+position = Vector2(118, 170)
+
+[node name="lounger_2" parent="." instance=ExtResource("lounger")]
+position = Vector2(164, 219)
+
+[node name="lounger_3" parent="." instance=ExtResource("lounger")]
+position = Vector2(232, 208)
+
+[node name="dune_4" parent="." instance=ExtResource("dune")]
+position = Vector2(45, 234)
+
+[node name="dune_5" parent="." instance=ExtResource("dune")]
+position = Vector2(73, 247)
+
+[node name="dune_6" parent="." instance=ExtResource("dune")]
+position = Vector2(268, 165)
+
+[node name="dune_7" parent="." instance=ExtResource("dune")]
+position = Vector2(284, 157)
+
+[node name="dune_8" parent="." instance=ExtResource("dune")]
+position = Vector2(535, 181)
+
+[node name="dune_9" parent="." instance=ExtResource("dune")]
+position = Vector2(557, 188)
+
+[node name="rocks_10" parent="." instance=ExtResource("rocks")]
+position = Vector2(594, 165)
+
+[node name="rocks_11" parent="." instance=ExtResource("rocks")]
+position = Vector2(81, 135)
+
+[node name="boat_12" parent="." instance=ExtResource("boat")]
+position = Vector2(518, 231)
+
+[node name="bench_13" parent="." instance=ExtResource("bench")]
+position = Vector2(410, 274)
+
+[node name="bench_14" parent="." instance=ExtResource("bench")]
+position = Vector2(485, 281)
+
+[node name="lamp_15" parent="." instance=ExtResource("lamp")]
+position = Vector2(83, 306)
+
+[node name="lamp_16" parent="." instance=ExtResource("lamp")]
+position = Vector2(570, 306)
+
+[node name="picket_17" parent="." instance=ExtResource("picket")]
+position = Vector2(24, 346)
+
+[node name="picket_18" parent="." instance=ExtResource("picket")]
+position = Vector2(68, 346)
+
+[node name="picket_19" parent="." instance=ExtResource("picket")]
+position = Vector2(111, 346)
+
+[node name="picket_20" parent="." instance=ExtResource("picket")]
+position = Vector2(154, 346)
+
+[node name="picket_21" parent="." instance=ExtResource("picket")]
+position = Vector2(485, 348)
+
+[node name="picket_22" parent="." instance=ExtResource("picket")]
+position = Vector2(528, 348)
+
+[node name="picket_23" parent="." instance=ExtResource("picket")]
+position = Vector2(571, 348)
+
+[node name="palm_24" parent="." instance=ExtResource("palm")]
+position = Vector2(614, 291)
+[node name="TownSign" parent="." instance=ExtResource("sign")]
+position = Vector2(300, 306)

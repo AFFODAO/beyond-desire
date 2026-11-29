@@ -1,9 +1,70 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/world_scene.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/protagonist_house.tscn" id="protagonist_house"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/cafe.tscn" id="cafe"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/market.tscn" id="market"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/florist.tscn" id="florist"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/residential.tscn" id="residential"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/restaurant.tscn" id="restaurant"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/arcade.tscn" id="arcade"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/yuna_house.tscn" id="yuna_house"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/reina_house.tscn" id="reina_house"]
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/akira_house.tscn" id="akira_house"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/layers/street_gardens.tscn" id="gardens"]
 
 [node name="MainStreetDistrict" type="Node2D"]
 script = ExtResource("1_world")
 exterior = true
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
+
+[node name="YSortedActors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="protagonist_house" parent="YSortedActors" instance=ExtResource("protagonist_house")]
+position = Vector2(151, 199)
+
+[node name="cafe" parent="YSortedActors" instance=ExtResource("cafe")]
+position = Vector2(413, 218)
+
+[node name="market" parent="YSortedActors" instance=ExtResource("market")]
+position = Vector2(790, 208)
+
+[node name="florist" parent="YSortedActors" instance=ExtResource("florist")]
+position = Vector2(1068, 195)
+
+[node name="residential" parent="YSortedActors" instance=ExtResource("residential")]
+position = Vector2(153, 615)
+
+[node name="restaurant" parent="YSortedActors" instance=ExtResource("restaurant")]
+position = Vector2(378, 590)
+
+[node name="arcade" parent="YSortedActors" instance=ExtResource("arcade")]
+position = Vector2(726, 607)
+
+[node name="yuna_house" parent="YSortedActors" instance=ExtResource("yuna_house")]
+position = Vector2(906, 621)
+
+[node name="reina_house" parent="YSortedActors" instance=ExtResource("reina_house")]
+position = Vector2(1040, 596)
+
+[node name="akira_house" parent="YSortedActors" instance=ExtResource("akira_house")]
+position = Vector2(1184, 626)
+
+[node name="Gardens" parent="YSortedActors" instance=ExtResource("gardens")]
+
+[node name="TravelMarkers" type="Node2D" parent="."]
+
+[node name="Street" type="Marker2D" parent="TravelMarkers"]
+position = Vector2(606, 247)
+
+[node name="Square" type="Marker2D" parent="TravelMarkers"]
+position = Vector2(575, 244)
+
+[node name="Park" type="Marker2D" parent="TravelMarkers"]
+position = Vector2(944, 390)
+
+[node name="BeachGate" type="Marker2D" parent="TravelMarkers"]
+position = Vector2(1234, 386)

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/oak.tscn" id="oak"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/cherry.tscn" id="cherry"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/bench.tscn" id="bench"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/flowerbox.tscn" id="flowerbox"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/picket.tscn" id="picket"]
+[ext_resource type="Texture2D" path="res://assets/world/district/street_details.png" id="street_art"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/layers/courtyard_paths.tscn" id="paths"]
+[node name="LegacyGarden" type="Node2D"]
+y_sort_enabled = true
+
+[node name="oak_0" parent="." instance=ExtResource("oak")]
+position = Vector2(60, 105)
+
+[node name="cherry_1" parent="." instance=ExtResource("cherry")]
+position = Vector2(190, 102)
+
+[node name="oak_2" parent="." instance=ExtResource("oak")]
+position = Vector2(398, 105)
+
+[node name="cherry_3" parent="." instance=ExtResource("cherry")]
+position = Vector2(554, 130)
+
+[node name="bench_4" parent="." instance=ExtResource("bench")]
+position = Vector2(192, 206)
+
+[node name="bench_5" parent="." instance=ExtResource("bench")]
+position = Vector2(428, 194)
+
+[node name="flowerbox_6" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(224, 134)
+
+[node name="flowerbox_7" parent="." instance=ExtResource("flowerbox")]
+position = Vector2(386, 135)
+
+[node name="oak_8" parent="." instance=ExtResource("oak")]
+position = Vector2(77, 273)
+
+[node name="cherry_9" parent="." instance=ExtResource("cherry")]
+position = Vector2(516, 278)
+
+[node name="lamp_10" parent="." instance=ExtResource("lamp")]
+position = Vector2(274, 285)
+
+[node name="Terrain" parent="." instance=ExtResource("paths")]
+
+[node name="LeftFence" parent="." instance=ExtResource("picket")]
+position = Vector2(277, 319)
+
+[node name="RightFence" parent="." instance=ExtResource("picket")]
+position = Vector2(363, 319)
+
+[node name="GardenGate" type="Sprite2D" parent="."]
+position = Vector2(320, 319)
+offset = Vector2(0, -12)
+texture_filter = 1
+texture = ExtResource("street_art")
+region_enabled = true
+region_rect = Rect2(112, 112, 44, 24)
+modulate = Color(0.85, 0.78, 0.68, 1)
+[node name="Shell" type="StaticBody2D" parent="."]
+collision_mask = 0
+[node name="Floor" type="CollisionPolygon2D" parent="Shell"]
+build_mode = 1
+polygon = PackedVector2Array(8, 8, 632, 8, 632, 318, 8, 318)
+
+[node name="Visitors" type="Node2D" parent="."]
+
+[node name="akira" type="Marker2D" parent="Visitors"]
+position = Vector2(192, 228)
+
+[node name="reina" type="Marker2D" parent="Visitors"]
+position = Vector2(430, 216)
+
+[node name="yuna" type="Marker2D" parent="Visitors"]
+position = Vector2(275, 193)

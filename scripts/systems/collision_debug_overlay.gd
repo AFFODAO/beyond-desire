@@ -52,12 +52,14 @@ func _draw() -> void:
 				draw_polyline(local_route, Color(1.0, 0.85, 0.2, 0.9), 1.5)
 	for node in scene.find_children("*", "Marker2D", true, false):
 		var marker := node as Marker2D
-		if marker.is_in_group("door_markers"):
+		if marker.name == "ExteriorReturnPosition":
 			draw_circle(to_local(marker.global_position), 4.0, Color(0.2, 1.0, 0.4, 1.0))
 
 func _draw_shape(collision: CollisionShape2D) -> void:
 	draw_set_transform_matrix(global_transform.affine_inverse() * collision.global_transform)
 	var outline := Color(0.2, 0.88, 1.0, 0.9)
+	if collision.get_parent() is DoorController:
+		outline = Color(1.0, 0.72, 0.18, 0.95)
 	var shape := collision.shape
 	if shape is RectangleShape2D:
 		var rect_shape := shape as RectangleShape2D

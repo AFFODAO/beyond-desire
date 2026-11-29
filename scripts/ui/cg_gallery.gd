@@ -7,6 +7,9 @@ const PLACEHOLDER_ILLUSTRATION := "res://assets/events/placeholders/gallery_cg_p
 var from_main_menu := false
 var selected_filter := 0
 var entries: Array[Dictionary] = []
+var catalog_frame: PanelContainer
+var viewer_scroll: ScrollContainer
+var last_entry_button: Button
 var grid: GridContainer
 var completion_label: Label
 var viewer: Control
@@ -26,17 +29,31 @@ func _ready() -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.28)
 
 func _build_catalog() -> void:
-	entries.clear()
+	entries = catalog()
+
+func refresh_access() -> void:
+	var updated := catalog()
+	if entries == updated: return
+	entries = updated
+	if is_instance_valid(viewer):
+		var still_visible := false
+		for entry in entries:
+			if entry.id == viewer_entry.id and entry.unlocked: still_visible = true
+		if not still_visible: _close_viewer()
+	_render_entries()
+
+static func catalog() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	for heroine_id in HeroineRegistry.characters:
 		var data: Dictionary = HeroineRegistry.get_character(str(heroine_id))
 		var id := "character_%s" % str(heroine_id)
-		entries.append({
+		result.append({
 			"id": id, "type": "character", "heroine_id": str(heroine_id),
-			"title": "%s · Character Portrait" % str(data.get("name", heroine_id)),
+			"title": "%s · Retrato" % str(data.get("name", heroine_id)),
 			"texture": str(data.get("portrait_texture_path", "")),
 			"thumbnail": str(data.get("portrait_texture_path", "")),
-			"unlocked": bool(GameManager.story_flags.get("met_" + str(heroine_id), false)),
-			"condition": "Meet %s" % str(data.get("name", heroine_id)),
+			"unlocked": CheatManager.gallery_access(id, bool(GameManager.story_flags.get("met_" + str(heroine_id), false)) or GameManager.unlocked_gallery_entries.has(str(heroine_id)) or GameManager.unlocked_gallery_entries.has(id)),
+			"condition": "Conheça %s" % str(data.get("name", heroine_id)),
 			"placeholder": false
 		})
 	for event_id in EventManager.events:
@@ -47,15 +64,19 @@ func _build_catalog() -> void:
 		var complete := GameManager.completed_events.has(str(event_id))
 		var thumbnail := str(event.get("gallery_thumbnail_path", PLACEHOLDER_THUMB))
 		var illustration := str(event.get("illustration_path", PLACEHOLDER_ILLUSTRATION))
-		entries.append({
-			"id": "cg_%s" % str(event_id), "event_id": str(event_id), "type": "event",
+		if illustration.is_empty() or not ResourceLoader.exists(illustration): illustration = PLACEHOLDER_ILLUSTRATION
+		if thumbnail.is_empty() or not ResourceLoader.exists(thumbnail): thumbnail = PLACEHOLDER_THUMB
+		var id := str(event.get("gallery_entry_id", "cg_%s" % event_id))
+		result.append({
+			"id": id, "event_id": str(event_id), "type": "event",
 			"heroine_id": heroine_id, "title": str(event.get("title", event_id)),
-			"texture": illustration, "thumbnail": thumbnail, "unlocked": complete or GameManager.unlocked_gallery_entries.has(str(event_id)) or GameManager.unlocked_gallery_entries.has("cg_%s" % str(event_id)),
-			"condition": "Complete this story event", "placeholder": illustration == PLACEHOLDER_ILLUSTRATION
+			"texture": illustration, "thumbnail": thumbnail, "unlocked": CheatManager.gallery_access(id, complete or GameManager.unlocked_gallery_entries.has(str(event_id)) or GameManager.unlocked_gallery_entries.has(id)),
+			"condition": "Conclua o evento", "placeholder": illustration == PLACEHOLDER_ILLUSTRATION
 		})
-	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if str(a.type) != str(b.type): return str(a.type) < str(b.type)
 		return str(a.title).to_lower() < str(b.title).to_lower())
+	return result
 
 func _build() -> void:
 	var backdrop := ColorRect.new()
@@ -70,53 +91,58 @@ func _build() -> void:
 	frame.offset_bottom = -12
 	frame.add_theme_stylebox_override("panel", _panel_style())
 	add_child(frame)
+	catalog_frame = frame
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
 	frame.add_child(root)
 	var header := HBoxContainer.new()
 	root.add_child(header)
 	var heading := Label.new()
-	heading.text = "Illustration Gallery"
+	heading.text = "Galeria de ilustrações"
 	heading.add_theme_font_size_override("font_size", 18)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
 	completion_label = Label.new()
 	header.add_child(completion_label)
 	var close := Button.new()
-	close.text = "Back"
+	close.text = "Voltar"
 	close.pressed.connect(_close)
 	header.add_child(close)
+	close.grab_focus()
 	var note := Label.new()
-	note.text = "Original portraits are finished artwork. Event CGs marked PLACEHOLDER are development art, not completed illustrations."
+	note.text = "As ilustrações provisórias estão identificadas na galeria."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 9)
+	note.add_theme_font_size_override("font_size", 12)
 	note.modulate = Color(0.78, 0.81, 0.89)
 	root.add_child(note)
 	var filters := HBoxContainer.new()
 	root.add_child(filters)
 	for index in 3:
 		var button := Button.new()
-		button.text = ["All", "Characters", "Event CGs"][index]
+		button.text = ["Todas", "Retratos", "Eventos"][index]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_set_filter.bind(index))
 		filters.add_child(button)
 	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.focus_mode = Control.FOCUS_ALL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	grid = GridContainer.new()
-	grid.columns = 3
+	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(grid)
+	grid.resized.connect(scroll.queue_sort, CONNECT_DEFERRED)
 
 func _render_entries() -> void:
 	for child in grid.get_children(): child.queue_free()
 	var unlocked_count := 0
 	for entry in entries:
 		if bool(entry.unlocked): unlocked_count += 1
-	completion_label.text = "Unlocked %d / %d  ·  %d%%" % [unlocked_count, entries.size(), int(round(float(unlocked_count) * 100.0 / maxf(1.0, float(entries.size()))))]
+	completion_label.text = "Liberadas: %d / %d  ·  %d%%" % [unlocked_count, entries.size(), int(round(float(unlocked_count) * 100.0 / maxf(1.0, float(entries.size()))))]
 	for entry in entries:
 		if selected_filter == 1 and str(entry.type) != "character": continue
 		if selected_filter == 2 and str(entry.type) != "event": continue
@@ -124,22 +150,23 @@ func _render_entries() -> void:
 
 func _add_entry_card(entry: Dictionary) -> void:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(180, 128)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override("panel", _panel_style())
 	grid.add_child(card)
 	var button := Button.new()
 	button.flat = true
-	button.custom_minimum_size = Vector2(174, 120)
+	button.disabled = not bool(entry.unlocked)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	button.pressed.connect(_open_entry.bind(entry))
-	card.add_child(button)
+	button.pressed.connect(func():
+		last_entry_button = button
+		_open_entry(entry))
 	var content := VBoxContainer.new()
-	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(content)
+	card.add_child(content)
 	var image := TextureRect.new()
-	image.custom_minimum_size = Vector2(160, 72)
+	image.custom_minimum_size = Vector2(0, 72)
 	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if str(entry.type) == "character" else TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -150,18 +177,22 @@ func _add_entry_card(entry: Dictionary) -> void:
 	title.text = str(entry.title)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.add_theme_font_size_override("font_size", 9)
+	title.add_theme_font_size_override("font_size", 12)
 	content.add_child(title)
 	var status := Label.new()
-	status.text = "Unlocked" if bool(entry.unlocked) else "Locked · " + str(entry.condition)
+	status.text = "Liberada" if bool(entry.unlocked) else "Bloqueada · " + str(entry.condition)
+	if bool(entry.placeholder): status.text += " · Arte provisória"
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status.add_theme_font_size_override("font_size", 8)
+	status.add_theme_font_size_override("font_size", 12)
 	status.modulate = Color(0.76, 0.81, 0.91)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(status)
+	card.add_child(button)
 
 func _open_entry(entry: Dictionary) -> void:
 	if not bool(entry.unlocked): return
 	_close_viewer()
+	catalog_frame.hide()
 	viewer_entry = entry
 	zoom_value = 1.0
 	viewer = Control.new()
@@ -187,14 +218,18 @@ func _open_entry(entry: Dictionary) -> void:
 	root.add_child(header)
 	var title := Label.new()
 	title.text = str(entry.title)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 15)
 	header.add_child(title)
 	var close := Button.new()
-	close.text = "Close"
+	close.text = "Fechar"
 	close.pressed.connect(_close_viewer)
 	header.add_child(close)
+	close.grab_focus()
 	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.focus_mode = Control.FOCUS_ALL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	root.add_child(scroll)
@@ -204,8 +239,11 @@ func _open_entry(entry: Dictionary) -> void:
 	viewer_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	viewer_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	viewer_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	viewer_image.custom_minimum_size = Vector2(500, 230)
+	viewer_image.custom_minimum_size = Vector2.ZERO
 	scroll.add_child(viewer_image)
+	viewer_scroll = scroll
+	scroll.resized.connect(_fit_image)
+	_fit_image.call_deferred()
 	var footer := HBoxContainer.new()
 	root.add_child(footer)
 	var zoom_out := Button.new()
@@ -224,15 +262,16 @@ func _open_entry(entry: Dictionary) -> void:
 	footer.add_child(zoom_in)
 	if bool(entry.placeholder):
 		var placeholder_note := Label.new()
-		placeholder_note.text = "PLACEHOLDER ART · Finished event illustration not yet available"
+		placeholder_note.text = "Arte provisória · Ilustração do evento em produção"
+		placeholder_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		placeholder_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		placeholder_note.add_theme_font_size_override("font_size", 9)
+		placeholder_note.add_theme_font_size_override("font_size", 12)
 		root.add_child(placeholder_note)
 	else:
 		var original_note := Label.new()
-		original_note.text = "Original heroine illustration · supplied art used without modification"
+		original_note.text = "Ilustração original"
 		original_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		original_note.add_theme_font_size_override("font_size", 9)
+		original_note.add_theme_font_size_override("font_size", 12)
 		root.add_child(original_note)
 	viewer.set_meta("zoom_label", zoom_label)
 	viewer.modulate.a = 0.0
@@ -240,20 +279,34 @@ func _open_entry(entry: Dictionary) -> void:
 
 func _change_zoom(delta: float) -> void:
 	zoom_value = clampf(zoom_value + delta, 0.8, 2.4)
-	viewer_image.custom_minimum_size = Vector2(500, 230) * zoom_value
+	_fit_image()
 	if is_instance_valid(viewer):
 		var label := viewer.get_meta("zoom_label") as Label
 		label.text = "Zoom %d%%" % int(round(zoom_value * 100.0))
 
+func _fit_image() -> void:
+	if is_instance_valid(viewer_image):
+		viewer_image.custom_minimum_size = (viewer_scroll.size * zoom_value).floor()
+
 func _close_viewer() -> void:
-	if is_instance_valid(viewer): viewer.queue_free()
+	if is_instance_valid(viewer):
+		viewer.hide()
+		viewer.queue_free()
 	viewer = null
 	viewer_image = null
-	viewer_entry.clear()
+	viewer_entry = {}
+	catalog_frame.show()
+	if is_instance_valid(last_entry_button): last_entry_button.grab_focus()
 
 func _set_filter(index: int) -> void:
 	selected_filter = index
 	_render_entries()
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if is_instance_valid(viewer): _close_viewer()
+		else: _close()
 
 func _close() -> void:
 	if from_main_menu:

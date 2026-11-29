@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/cheat_panel.gd" id="panel"]
+
+[sub_resource type="StyleBoxFlat" id="surface"]
+bg_color = Color(0.071, 0.092, 0.129, 1)
+border_color = Color(0.34, 0.58, 0.60, 1)
+border_width_top = 2
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="Theme" id="theme"]
+default_font_size = 13
+VBoxContainer/constants/separation = 4
+HBoxContainer/constants/separation = 5
+
+[node name="CheatPanel" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.028, 0.045, 0.94)
+theme = SubResource("theme")
+script = ExtResource("panel")
+
+[node name="Frame" type="PanelContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+theme_override_styles/panel = SubResource("surface")
+
+[node name="Layout" type="VBoxContainer" parent="Frame"]
+
+[node name="Header" type="HBoxContainer" parent="Frame/Layout"]
+[node name="Title" type="Label" parent="Frame/Layout/Header"]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Desenvolvimento"
+
+[node name="Heroine" type="OptionButton" parent="Frame/Layout/Header"]
+unique_name_in_owner = true
+fit_to_longest_item = false
+custom_minimum_size = Vector2(105, 0)
+tooltip_text = "Heroína selecionada"
+
+[node name="Close" type="Button" parent="Frame/Layout/Header"]
+unique_name_in_owner = true
+text = "Fechar · F9"
+
+[node name="Tabs" type="TabBar" parent="Frame/Layout"]
+unique_name_in_owner = true
+clip_tabs = true
+focus_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Frame/Layout"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+focus_mode = 2
+
+[node name="Body" type="VBoxContainer" parent="Frame/Layout/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Confirm" type="VBoxContainer" parent="Frame/Layout"]
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
+alignment = 1
+
+[node name="Message" type="Label" parent="Frame/Layout/Confirm"]
+autowrap_mode = 3
+[node name="Actions" type="HBoxContainer" parent="Frame/Layout/Confirm"]
+[node name="Cancel" type="Button" parent="Frame/Layout/Confirm/Actions"]
+text = "Cancelar"
+[node name="Apply" type="Button" parent="Frame/Layout/Confirm/Actions"]
+text = "Confirmar"
+
+[node name="Status" type="Label" parent="Frame/Layout"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.59, 0.84, 0.81, 1)
+
+[node name="FileActions" type="HFlowContainer" parent="Frame/Layout"]
+unique_name_in_owner = true
+[node name="Persist" type="CheckButton" parent="Frame/Layout/FileActions"]
+unique_name_in_owner = true
+text = "Persistir"
+[node name="Save" type="Button" parent="Frame/Layout/FileActions"]
+text = "Salvar cópia"
+[node name="Reload" type="Button" parent="Frame/Layout/FileActions"]
+text = "Recarregar"
+[node name="Clear" type="Button" parent="Frame/Layout/FileActions"]
+text = "Limpar testes"

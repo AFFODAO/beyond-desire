@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/room_shell.gd" id="shell"]
+[ext_resource type="Script" path="res://scripts/systems/floor_inset.gd" id="inset"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/cream.png" id="tile_cream"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/pavers.png" id="tile_pavers"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/slate.png" id="tile_slate"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/arch.tscn" id="arch"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/window.tscn" id="window"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/shelf.tscn" id="shelf"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/produce.tscn" id="produce"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/till.tscn" id="till"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/plant.tscn" id="plant"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/desk.tscn" id="desk"]
+
+[node name="Layout" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Shell" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Floor" type="CollisionPolygon2D" parent="Shell"]
+build_mode = 1
+z_index = -8
+polygon = PackedVector2Array(74,76, 270,76, 270,58, 542,58, 542,119, 578,119, 578,283, 458,283, 458,308, 358,308, 358,318, 278,318, 278,294, 74,294)
+script = ExtResource("shell")
+flooring = ExtResource("tile_cream")
+plaster = Color(0.706, 0.741, 0.643, 1)
+
+[node name="FloorInset0" type="Node2D" parent="."]
+position = Vector2(78, 80)
+z_index = -7
+script = ExtResource("inset")
+extent = Vector2(81, 190)
+material_tile = ExtResource("tile_pavers")
+
+[node name="FloorInset1" type="Node2D" parent="."]
+position = Vector2(251, 220)
+z_index = -7
+script = ExtResource("inset")
+extent = Vector2(129, 48)
+material_tile = ExtResource("tile_slate")
+
+[node name="arch_0" parent="." instance=ExtResource("arch")]
+position = Vector2(173, 80)
+
+[node name="window_1" parent="." instance=ExtResource("window")]
+position = Vector2(410, 64)
+
+[node name="shelf_2" parent="." instance=ExtResource("shelf")]
+position = Vector2(197, 127)
+
+[node name="shelf_3" parent="." instance=ExtResource("shelf")]
+position = Vector2(246, 127)
+
+[node name="shelf_4" parent="." instance=ExtResource("shelf")]
+position = Vector2(381, 111)
+
+[node name="shelf_5" parent="." instance=ExtResource("shelf")]
+position = Vector2(430, 111)
+
+[node name="produce_6" parent="." instance=ExtResource("produce")]
+position = Vector2(120, 145)
+
+[node name="produce_7" parent="." instance=ExtResource("produce")]
+position = Vector2(120, 198)
+
+[node name="shelf_8" parent="." instance=ExtResource("shelf")]
+position = Vector2(208, 197)
+
+[node name="shelf_9" parent="." instance=ExtResource("shelf")]
+position = Vector2(407, 194)
+
+[node name="till_10" parent="." instance=ExtResource("till")]
+position = Vector2(320, 260)
+
+[node name="produce_11" parent="." instance=ExtResource("produce")]
+position = Vector2(519, 239)
+
+[node name="plant_12" parent="." instance=ExtResource("plant")]
+position = Vector2(539, 151)
+
+[node name="desk_13" parent="." instance=ExtResource("desk")]
+position = Vector2(165, 254)
+
+[node name="Register" type="Marker2D" parent="."]
+position = Vector2(320, 281)
+
+[node name="Work" type="Marker2D" parent="."]
+position = Vector2(180, 281)
+
+[node name="Visitors" type="Node2D" parent="."]
+
+[node name="akira" type="Marker2D" parent="Visitors"]
+position = Vector2(176, 208)

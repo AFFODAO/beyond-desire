@@ -66,11 +66,11 @@ func remove_item(item_id: String, amount := 1) -> bool:
 func buy_item(shop_id: String, item_id: String, amount := 1) -> Dictionary:
 	var shop: Dictionary = shops.get(shop_id, {})
 	var item := get_item(item_id)
-	if shop.is_empty() or item.is_empty() or amount < 1: return {"ok":false, "message":"Item or shop unavailable."}
-	if not shop.get("stock", []).has(item_id) or not item.get("shops", []).has(shop_id): return {"ok":false, "message":"This shop does not carry that item."}
-	if not _shop_is_open(shop): return {"ok":false, "message":"This shop is closed."}
+	if shop.is_empty() or item.is_empty() or amount < 1: return {"ok":false, "message":"Loja ou item indisponível."}
+	if not shop.get("stock", []).has(item_id) or not item.get("shops", []).has(shop_id): return {"ok":false, "message":"Esta loja não vende esse item."}
+	if not _shop_is_open(shop): return {"ok":false, "message":"A loja está fechada."}
 	var cost := int(item.get("price", 0)) * amount
-	if GameManager.money < cost: return {"ok":false, "message":"Not enough money."}
+	if GameManager.money < cost: return {"ok":false, "message":"Saldo insuficiente."}
 	GameManager.money -= cost
 	GameManager.inventory[item_id] = quantity(item_id) + amount
 	inventory_changed.emit()
@@ -82,10 +82,10 @@ func buy_item(shop_id: String, item_id: String, amount := 1) -> Dictionary:
 func sell_item(item_id: String, amount := 1) -> Dictionary:
 	var item := get_item(item_id)
 	if item.is_empty() or not bool(item.get("sellable", int(item.get("sell_price", 0)) > 0)):
-		return {"ok":false, "message":"This item cannot be sold."}
-	if amount < 1 or quantity(item_id) < amount: return {"ok":false, "message":"You do not have enough of this item."}
+		return {"ok":false, "message":"Este item não pode ser vendido."}
+	if amount < 1 or quantity(item_id) < amount: return {"ok":false, "message":"Você não tem a quantidade necessária."}
 	var earnings := int(item.get("sell_price", 0)) * amount
-	if earnings <= 0: return {"ok":false, "message":"This item has no resale value."}
+	if earnings <= 0: return {"ok":false, "message":"Este item não tem valor de revenda."}
 	remove_item(item_id, amount)
 	GameManager.money += earnings
 	balance_changed.emit(GameManager.money)

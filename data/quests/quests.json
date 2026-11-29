@@ -3,8 +3,8 @@
                    {
                        "id":  "main_city_welcome",
                        "quest_type":  "main",
-                       "title":  "A Place in the Neighborhood",
-                       "description":  "Learn your way around the city and visit the local market.",
+                       "title":  "Um lugar no bairro",
+                       "description":  "Conheça a cidade e passe pelo mercado local.",
                        "related_character_id":  "",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -16,7 +16,7 @@
                        "objectives":  [
                                           {
                                               "id":  "visit_market",
-                                              "description":  "Visit the neighborhood market",
+                                              "description":  "Visite o mercado do bairro",
                                               "event_type":  "visit_location",
                                               "target":  "shop",
                                               "required_count":  1
@@ -52,8 +52,8 @@
                    {
                        "id":  "explore_city_park",
                        "quest_type":  "exploration",
-                       "title":  "A Quiet Place",
-                       "description":  "Take a walk through the neighborhood park.",
+                       "title":  "Um lugar tranquilo",
+                       "description":  "Faça uma caminhada pelo parque do bairro.",
                        "related_character_id":  "",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -65,7 +65,7 @@
                        "objectives":  [
                                           {
                                               "id":  "visit_park",
-                                              "description":  "Visit the park",
+                                              "description":  "Visite o parque",
                                               "event_type":  "visit_location",
                                               "target":  "park",
                                               "required_count":  1
@@ -101,8 +101,8 @@
                    {
                        "id":  "side_first_shift",
                        "quest_type":  "side",
-                       "title":  "A Few Hours\u0027 Work",
-                       "description":  "Pick up a part-time shift at a local business.",
+                       "title":  "Algumas horas de trabalho",
+                       "description":  "Trabalhe meio período em um comércio local.",
                        "related_character_id":  "",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -114,7 +114,7 @@
                        "objectives":  [
                                           {
                                               "id":  "work_once",
-                                              "description":  "Complete one part-time shift",
+                                              "description":  "Conclua um turno de trabalho",
                                               "event_type":  "work_shift",
                                               "target":  "any",
                                               "required_count":  1
@@ -150,8 +150,8 @@
                    {
                        "id":  "yuna_intro",
                        "quest_type":  "heroine_introduction",
-                       "title":  "A Familiar Face at the Café",
-                       "description":  "Introduce yourself to Yuna at the café.",
+                       "title":  "Um rosto conhecido no café",
+                       "description":  "Apresente-se a Yuna no café.",
                        "related_character_id":  "yuna",
                        "auto_accept":  true,
                        "required_quest_ids":  [
@@ -163,7 +163,7 @@
                        "objectives":  [
                                           {
                                               "id":  "meet_yuna",
-                                              "description":  "Meet Yuna",
+                                              "description":  "Conheça Yuna",
                                               "event_type":  "meet_heroine",
                                               "target":  "yuna",
                                               "required_count":  1
@@ -199,8 +199,8 @@
                    {
                        "id":  "yuna_assistance",
                        "quest_type":  "heroine_assistance",
-                       "title":  "Yuna\u0027s Favorite Tea",
-                       "description":  "Bring Yuna the jasmine tea she enjoys.",
+                       "title":  "O chá favorito de Yuna",
+                       "description":  "Leve a Yuna o chá de jasmim de que ela tanto gosta.",
                        "related_character_id":  "yuna",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -212,7 +212,7 @@
                        "objectives":  [
                                           {
                                               "id":  "gift_yuna_tea",
-                                              "description":  "Give Yuna jasmine tea",
+                                              "description":  "Presenteie Yuna com chá de jasmim",
                                               "event_type":  "give_gift",
                                               "target":  "jasmine_tea",
                                               "heroine_id":  "yuna",
@@ -250,8 +250,8 @@
                    {
                        "id":  "yuna_relationship",
                        "quest_type":  "relationship",
-                       "title":  "A Deeper Friendship",
-                       "description":  "Build trust with Yuna and reach the Friend relationship stage.",
+                       "title":  "Uma amizade mais próxima",
+                       "description":  "Conquiste a confiança de Yuna até alcançar a etapa de amizade.",
                        "related_character_id":  "yuna",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -263,7 +263,7 @@
                        "objectives":  [
                                           {
                                               "id":  "yuna_friendship",
-                                              "description":  "Reach Friend with Yuna",
+                                              "description":  "Alcance a etapa de amizade com Yuna",
                                               "event_type":  "relationship_stage",
                                               "target":  "Friend",
                                               "heroine_id":  "yuna",
@@ -301,8 +301,8 @@
                    {
                        "id":  "reina_intro",
                        "quest_type":  "heroine_introduction",
-                       "title":  "A Visit to the Florist",
-                       "description":  "Introduce yourself to Reina at the flower shop or nearby park.",
+                       "title":  "Uma visita à floricultura",
+                       "description":  "Apresente-se a Reina na floricultura ou no parque próximo.",
                        "related_character_id":  "reina",
                        "auto_accept":  true,
                        "required_quest_ids":  [
@@ -314,7 +314,7 @@
                        "objectives":  [
                                           {
                                               "id":  "meet_reina",
-                                              "description":  "Meet Reina",
+                                              "description":  "Conheça Reina",
                                               "event_type":  "meet_heroine",
                                               "target":  "reina",
                                               "required_count":  1
@@ -350,8 +350,8 @@
                    {
                        "id":  "reina_assistance",
                        "quest_type":  "heroine_assistance",
-                       "title":  "A White Lily for Reina",
-                       "description":  "Bring Reina a white lily from the florist.",
+                       "title":  "Um lírio branco para Reina",
+                       "description":  "Passe na floricultura e leve um lírio branco para Reina.",
                        "related_character_id":  "reina",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -363,7 +363,7 @@
                        "objectives":  [
                                           {
                                               "id":  "gift_reina_lily",
-                                              "description":  "Give Reina a white lily",
+                                              "description":  "Presenteie Reina com um lírio branco",
                                               "event_type":  "give_gift",
                                               "target":  "white_lily",
                                               "heroine_id":  "reina",
@@ -401,8 +401,8 @@
                    {
                        "id":  "reina_relationship",
                        "quest_type":  "relationship",
-                       "title":  "A Trusted Companion",
-                       "description":  "Build trust with Reina and reach the Friend relationship stage.",
+                       "title":  "Uma companhia de confiança",
+                       "description":  "Conquiste a confiança de Reina até alcançar a etapa de amizade.",
                        "related_character_id":  "reina",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -414,7 +414,7 @@
                        "objectives":  [
                                           {
                                               "id":  "reina_friendship",
-                                              "description":  "Reach Friend with Reina",
+                                              "description":  "Alcance a etapa de amizade com Reina",
                                               "event_type":  "relationship_stage",
                                               "target":  "Friend",
                                               "heroine_id":  "reina",
@@ -452,8 +452,8 @@
                    {
                        "id":  "akira_intro",
                        "quest_type":  "heroine_introduction",
-                       "title":  "A Guide to the Neighborhood",
-                       "description":  "Meet Akira and learn a little about the neighborhood.",
+                       "title":  "Uma guia pelo bairro",
+                       "description":  "Conheça Akira e descubra um pouco mais sobre o bairro.",
                        "related_character_id":  "akira",
                        "auto_accept":  true,
                        "required_quest_ids":  [
@@ -465,7 +465,7 @@
                        "objectives":  [
                                           {
                                               "id":  "meet_akira",
-                                              "description":  "Meet Akira",
+                                              "description":  "Conheça Akira",
                                               "event_type":  "meet_heroine",
                                               "target":  "akira",
                                               "required_count":  1
@@ -501,8 +501,8 @@
                    {
                        "id":  "akira_assistance",
                        "quest_type":  "heroine_assistance",
-                       "title":  "Akira\u0027s Usual Order",
-                       "description":  "Bring Akira an iced coffee from the neighborhood market.",
+                       "title":  "O pedido de sempre",
+                       "description":  "Compre um café gelado no mercado do bairro e leve-o para Akira.",
                        "related_character_id":  "akira",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -514,7 +514,7 @@
                        "objectives":  [
                                           {
                                               "id":  "gift_akira_coffee",
-                                              "description":  "Give Akira an iced coffee",
+                                              "description":  "Presenteie Akira com um café gelado",
                                               "event_type":  "give_gift",
                                               "target":  "iced_coffee",
                                               "heroine_id":  "akira",
@@ -552,8 +552,8 @@
                    {
                        "id":  "akira_relationship",
                        "quest_type":  "relationship",
-                       "title":  "An Old Friend",
-                       "description":  "Spend time with Akira and reach the Friend relationship stage.",
+                       "title":  "Uma velha amizade",
+                       "description":  "Passe mais tempo com Akira até alcançar a etapa de amizade.",
                        "related_character_id":  "akira",
                        "auto_accept":  false,
                        "required_quest_ids":  [
@@ -565,7 +565,7 @@
                        "objectives":  [
                                           {
                                               "id":  "akira_friendship",
-                                              "description":  "Reach Friend with Akira",
+                                              "description":  "Alcance a etapa de amizade com Akira",
                                               "event_type":  "relationship_stage",
                                               "target":  "Friend",
                                               "heroine_id":  "akira",

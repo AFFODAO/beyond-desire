@@ -1,11 +1,26 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
-[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/akira_house.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/district/cottages.png" id="2_art"]
 
-[node name="AkiraHouse" instance=ExtResource("1_root")]
+[node name="akira_house" instance=ExtResource("1_root")]
 building_id = "akira_house"
 display_name = "Casa da Akira"
-building_size = Vector2(72, 142)
-facade_texture = ExtResource("2_art")
-entrance_offset = 0
+
+[node name="Facade" parent="." index="0"]
+position = Vector2(-72, -102)
+texture = ExtResource("2_art")
+region_enabled = true
+region_rect = Rect2(288, 0, 111, 107)
+
+[node name="Footprint" parent="CollisionBody" index="0"]
+polygon = PackedVector2Array(-67, -60, 33, -60, 33, -2, 12, -2, 12, 0, -12, 0, -12, -2, -67, -2)
+
+[node name="EntranceTrigger" parent="." index="2"]
+position = Vector2(0, 0)
+prompt = "Entrar na casa da Akira"
+destination_scene = "res://scenes/world/interior.tscn"
+destination_spawn = Vector2(320, 279)
+
+[node name="EaveShadow" parent="." index="3"]
+polygon = PackedVector2Array(-66,-9, 32,-9, 39,3, 34,5, -61,5)

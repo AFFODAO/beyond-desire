@@ -1,11 +1,24 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
-[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/protagonist_house.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/district/protagonist_house.png" id="2_art"]
 
-[node name="ProtagonistHouse" instance=ExtResource("1_root")]
+[node name="protagonist_house" instance=ExtResource("1_root")]
 building_id = "protagonist_house"
 display_name = "Casa do protagonista"
-building_size = Vector2(188, 150)
-facade_texture = ExtResource("2_art")
-entrance_offset = -1
+
+[node name="Facade" parent="." index="0"]
+position = Vector2(-90, -154)
+texture = ExtResource("2_art")
+
+[node name="Footprint" parent="CollisionBody" index="0"]
+polygon = PackedVector2Array(-81, -89, 81, -89, 81, -2, 12, -2, 12, 0, -12, 0, -12, -2, -81, -2)
+
+[node name="EntranceTrigger" parent="." index="2"]
+position = Vector2(0, 0)
+prompt = "Entrar em casa"
+destination_scene = "res://scenes/world/starting_house.tscn"
+destination_spawn = Vector2(320, 279)
+
+[node name="EaveShadow" parent="." index="3"]
+polygon = PackedVector2Array(-79,-9, 79,-9, 86,3, 81,5, -74,5)

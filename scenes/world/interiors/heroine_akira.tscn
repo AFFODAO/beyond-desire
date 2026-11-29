@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/room_shell.gd" id="shell"]
+[ext_resource type="Script" path="res://scripts/systems/floor_inset.gd" id="inset"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/walnut.png" id="tile_walnut"]
+[ext_resource type="Texture2D" path="res://assets/world/district/textures/slate.png" id="tile_slate"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/denim.tscn" id="denim"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/desk.tscn" id="desk"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/window.tscn" id="window"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/books.tscn" id="books"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/guitar.tscn" id="guitar"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/sewing.tscn" id="sewing"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/wardrobe.tscn" id="wardrobe"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/rose.tscn" id="rose"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/sofa.tscn" id="sofa"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/tea_table.tscn" id="tea_table"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/tv.tscn" id="tv"]
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/plant.tscn" id="plant"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/furnishings/framed_photo.tscn" id="family_photo"]
+
+[node name="Layout" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Shell" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Floor" type="CollisionPolygon2D" parent="Shell"]
+build_mode = 1
+z_index = -8
+polygon = PackedVector2Array(97,83, 245,83, 245,60, 538,60, 538,184, 557,184, 557,265, 435,265, 435,289, 359,289, 359,318, 280,318, 280,274, 97,274)
+script = ExtResource("shell")
+flooring = ExtResource("tile_walnut")
+plaster = Color(0.671, 0.682, 0.745, 1)
+
+[node name="FloorInset0" type="Node2D" parent="."]
+position = Vector2(110, 105)
+z_index = -7
+script = ExtResource("inset")
+extent = Vector2(123, 100)
+color = Color(0.322, 0.408, 0.475, 1)
+
+[node name="FloorInset1" type="Node2D" parent="."]
+position = Vector2(365, 64)
+z_index = -7
+script = ExtResource("inset")
+extent = Vector2(169, 91)
+material_tile = ExtResource("tile_slate")
+
+[node name="FloorInset2" type="Node2D" parent="."]
+position = Vector2(256, 160)
+z_index = -7
+script = ExtResource("inset")
+extent = Vector2(157, 84)
+color = Color(0.592, 0.412, 0.345, 1)
+
+[node name="Divider0" type="StaticBody2D" parent="."]
+position = Vector2(244, 141)
+collision_mask = 0
+[node name="Collision" type="CollisionPolygon2D" parent="Divider0"]
+polygon = PackedVector2Array(0, -58, 5, -58, 5, 0, 0, 0)
+[node name="Panelling" type="Polygon2D" parent="Divider0"]
+polygon = PackedVector2Array(0, -68, 5, -68, 5, 0, 0, 0)
+color = Color(0.533, 0.420, 0.349, 1)
+[node name="Cap" type="Polygon2D" parent="Divider0"]
+polygon = PackedVector2Array(0, -70, 5, -70, 5, -10, 0, -10)
+color = Color(0.808, 0.698, 0.573, 1)
+
+[node name="Divider1" type="StaticBody2D" parent="."]
+position = Vector2(244, 231)
+collision_mask = 0
+[node name="Collision" type="CollisionPolygon2D" parent="Divider1"]
+polygon = PackedVector2Array(0, -36, 5, -36, 5, 0, 0, 0)
+[node name="Panelling" type="Polygon2D" parent="Divider1"]
+polygon = PackedVector2Array(0, -46, 5, -46, 5, 0, 0, 0)
+color = Color(0.533, 0.420, 0.349, 1)
+[node name="Cap" type="Polygon2D" parent="Divider1"]
+polygon = PackedVector2Array(0, -48, 5, -48, 5, -10, 0, -10)
+color = Color(0.808, 0.698, 0.573, 1)
+
+[node name="denim_0" parent="." instance=ExtResource("denim")]
+position = Vector2(151, 165)
+
+[node name="desk_1" parent="." instance=ExtResource("desk")]
+position = Vector2(206, 135)
+
+[node name="window_2" parent="." instance=ExtResource("window")]
+position = Vector2(181, 87)
+
+[node name="books_3" parent="." instance=ExtResource("books")]
+position = Vector2(311, 112)
+
+[node name="guitar_4" parent="." instance=ExtResource("guitar")]
+position = Vector2(393, 130)
+
+[node name="sewing_5" parent="." instance=ExtResource("sewing")]
+position = Vector2(451, 124)
+
+[node name="wardrobe_6" parent="." instance=ExtResource("wardrobe")]
+position = Vector2(507, 126)
+
+[node name="rose_7" parent="." instance=ExtResource("rose")]
+position = Vector2(495, 66)
+
+[node name="sofa_8" parent="." instance=ExtResource("sofa")]
+position = Vector2(310, 188)
+
+[node name="tea_table_9" parent="." instance=ExtResource("tea_table")]
+position = Vector2(287, 233)
+
+[node name="tv_10" parent="." instance=ExtResource("tv")]
+position = Vector2(458, 225)
+
+[node name="window_11" parent="." instance=ExtResource("window")]
+position = Vector2(526, 174)
+
+[node name="plant_12" parent="." instance=ExtResource("plant")]
+position = Vector2(126, 252)
+
+[node name="Photos" type="Marker2D" parent="."]
+position = Vector2(522, 188)
+
+[node name="FamilyPicture" parent="." instance=ExtResource("family_photo")]
+position = Vector2(524, 164)
+
+[node name="Visitors" type="Node2D" parent="."]
+
+[node name="akira" type="Marker2D" parent="Visitors"]
+position = Vector2(386, 153)
