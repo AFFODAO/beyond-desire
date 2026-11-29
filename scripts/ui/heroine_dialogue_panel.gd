@@ -70,8 +70,9 @@ func _build() -> void:
 	frame.add_child(row)
 	portrait_view = TextureRect.new()
 	portrait_view.custom_minimum_size = Vector2(112, 140) if event_id == "" else Vector2(128, 160)
-	portrait_view.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-	portrait_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	portrait_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait_view.texture = _portrait_for_expression(str(event_data.get("expression", "neutral")))
 	row.add_child(portrait_view)
 	var content := VBoxContainer.new()
@@ -130,6 +131,7 @@ func _build_event_backdrop() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var path := str(event_data.get("background_path", "res://assets/events/placeholders/event_background_placeholder.svg"))
 	background.texture = load(path) as Texture2D
 	if background.texture == null:

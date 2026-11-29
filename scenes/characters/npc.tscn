@@ -1,16 +1,22 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/npc.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/characters/character_sprite_animator.gd" id="2_animator"]
 
 [sub_resource type="CapsuleShape2D" id="NPC_Capsule"]
 radius = 5.0
 height = 18.0
 
 [node name="CityNPC" type="CharacterBody2D"]
-collision_layer = 1
+collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_npc")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -1)
 shape = SubResource("NPC_Capsule")
+
+[node name="CharacterSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -6)
+texture_filter = 1
+script = ExtResource("2_animator")

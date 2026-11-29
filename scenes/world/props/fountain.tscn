@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/props/environment_prop_root.tscn" id="1_root"]
+
+[node name="TownFountain" instance=ExtResource("1_root")]
+prop_id = "fountain"
+sprite_region = Rect2(128, 48, 48, 40)
+collision_size = Vector2(32, 12)
+collision_offset = Vector2(0, -4)

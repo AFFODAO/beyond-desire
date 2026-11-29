@@ -135,8 +135,9 @@ func show_heroine_gallery() -> void:
 		cards.add_child(card)
 		var portrait := TextureRect.new()
 		portrait.custom_minimum_size = Vector2(180, 88)
+		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.texture = load(str(data.get("portrait_texture_path", ""))) as Texture2D
 		card.add_child(portrait)
 		var title := Label.new()

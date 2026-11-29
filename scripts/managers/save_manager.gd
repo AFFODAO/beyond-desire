@@ -2,7 +2,8 @@ extends Node
 ## Minimal JSON save slot, stored in Godot's per-user data directory.
 
 const SAVE_PATH := "user://beyond_desire_save.json"
-var next_spawn := Vector2(125, 205)
+var save_path := SAVE_PATH
+var next_spawn := Vector2(190, 205)
 var next_scene := "res://scenes/world/starting_house.tscn"
 var has_save := false
 var last_load_error := ""
@@ -11,7 +12,7 @@ func _ready() -> void:
 	has_save = not _read_save_file().is_empty()
 
 func save_game(scene_path: String, position: Vector2) -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(build_save_data(scene_path, position)))
 		file.flush()
@@ -37,7 +38,7 @@ func load_game() -> Dictionary:
 		parsed["relationship_event_next_id"] = RelationshipEventManager.next_record_number
 		parsed["relationship_partner_catalog"] = RelationshipEventManager.partner_catalog
 		parsed["relationship_event_categories"] = RelationshipEventManager.categories
-		var migrated_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		var migrated_file := FileAccess.open(save_path, FileAccess.WRITE)
 		if migrated_file:
 			migrated_file.store_string(JSON.stringify(parsed))
 			migrated_file.flush()
@@ -47,8 +48,8 @@ func load_game() -> Dictionary:
 	return parsed
 
 func _read_save_file() -> Dictionary:
-	if not FileAccess.file_exists(SAVE_PATH): return {}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not FileAccess.file_exists(save_path): return {}
+	var file := FileAccess.open(save_path, FileAccess.READ)
 	if not file: return {}
 	var save_text := file.get_as_text()
 	file.close()

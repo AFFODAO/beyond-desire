@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/town_terrain.gd" id="1_terrain"]
+
+[node name="TownTerrain" type="Node2D"]
+script = ExtResource("1_terrain")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -20
+
+[node name="Paths" type="TileMapLayer" parent="."]
+z_index = -19
+
+[node name="RoadMarkings" type="TileMapLayer" parent="."]
+z_index = -18
+
+[node name="Water" type="TileMapLayer" parent="."]
+z_index = -17

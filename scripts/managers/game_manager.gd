@@ -67,9 +67,9 @@ func start_new_game() -> void:
 	return_scene = STREET_SCENE
 	return_position = Vector2(168, 260)
 	SaveManager.has_save = true
-	travel_to(HOUSE_SCENE, Vector2(125, 205), "house", "Casa do protagonista")
+	travel_to(HOUSE_SCENE, Vector2(190, 205), "house", "Casa do protagonista")
 
-func continue_game() -> void:
+func continue_game(transition_to_saved_scene := true) -> void:
 	var save := SaveManager.load_game()
 	if save.is_empty():
 		push_warning(SaveManager.last_load_error)
@@ -109,7 +109,13 @@ func continue_game() -> void:
 	current_title = str(save.get("title", "Casa do protagonista"))
 	return_scene = str(save.get("return_scene", STREET_SCENE))
 	return_position = Vector2(float(save.get("return_x", 168)), float(save.get("return_y", 260)))
-	change_scene(str(save.get("scene", HOUSE_SCENE)), Vector2(float(save.get("x", 125)), float(save.get("y", 205))))
+	var saved_scene := str(save.get("scene", HOUSE_SCENE))
+	var saved_spawn := Vector2(float(save.get("x", 190)), float(save.get("y", 205)))
+	if transition_to_saved_scene:
+		change_scene(saved_scene, saved_spawn)
+	else:
+		SaveManager.next_scene = saved_scene
+		SaveManager.next_spawn = saved_spawn
 
 func change_scene(scene_path: String, spawn: Vector2) -> void:
 	SaveManager.next_spawn = spawn
@@ -152,7 +158,7 @@ func sleep_until_morning() -> void:
 	minute_of_day = 6 * 60
 	energy = 100
 	clock_changed.emit()
-	travel_to(HOUSE_SCENE, Vector2(125, 205), "house", "Casa do protagonista")
+	travel_to(HOUSE_SCENE, Vector2(190, 205), "house", "Casa do protagonista")
 
 func advance_time(minutes: int) -> void:
 	var total := minute_of_day + maxi(0, minutes)

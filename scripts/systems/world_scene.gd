@@ -1,14 +1,43 @@
 extends Node2D
 
 @export var exterior := false
+@export var collision_debug_mode := false
+@export var player_autosave_enabled := true
 const PLAYER_SCENE := preload("res://scenes/characters/player.tscn")
 const HUD_SCENE := preload("res://scenes/ui/game_hud.tscn")
 const TREE_SCENE := preload("res://scenes/world/tree_prop.tscn")
+const TOWN_TERRAIN_SCENE := preload("res://scenes/world/layers/town_terrain.tscn")
+const BEACH_ENVIRONMENT_SCENE := preload("res://scenes/world/layers/beach_environment.tscn")
+const COLLISION_DEBUG_SCENE := preload("res://scenes/world/collision_debug_overlay.tscn")
+const PROP_SCENES := {
+	"lamp": preload("res://scenes/world/props/street_lamp.tscn"),
+	"bench": preload("res://scenes/world/props/bench.tscn"),
+	"bin": preload("res://scenes/world/props/trash_bin.tscn"),
+	"sign": preload("res://scenes/world/props/town_sign.tscn"),
+	"flowers": preload("res://scenes/world/props/flowerbed.tscn"),
+	"shrub": preload("res://scenes/world/props/shrub.tscn"),
+	"car": preload("res://scenes/world/props/parked_car.tscn"),
+	"fence": preload("res://scenes/world/props/fence.tscn"),
+	"fountain": preload("res://scenes/world/props/fountain.tscn"),
+	"mailbox": preload("res://scenes/world/props/mailbox.tscn"),
+	"hydrant": preload("res://scenes/world/props/hydrant.tscn"),
+	"parasol": preload("res://scenes/world/props/parasol.tscn")
+}
+const BUILDING_SCENES := {
+	"protagonist_house": preload("res://scenes/world/buildings/protagonist_house.tscn"),
+	"cafe": preload("res://scenes/world/buildings/cafe.tscn"),
+	"market": preload("res://scenes/world/buildings/market.tscn"),
+	"florist": preload("res://scenes/world/buildings/florist.tscn"),
+	"residential": preload("res://scenes/world/buildings/residential.tscn"),
+	"restaurant": preload("res://scenes/world/buildings/restaurant.tscn"),
+	"arcade": preload("res://scenes/world/buildings/arcade.tscn"),
+	"yuna_house": preload("res://scenes/world/buildings/yuna_house.tscn"),
+	"reina_house": preload("res://scenes/world/buildings/reina_house.tscn"),
+	"akira_house": preload("res://scenes/world/buildings/akira_house.tscn")
+}
 const MAP_SIZE := Vector2(1280, 720)
-const TERRAIN_TILE_SIZE := 16
-const TERRAIN_ATLAS_COLUMNS := 8
-var _wave := 0.0
 var _actors: Node2D
+var _building_entries: Array[Dictionary] = []
 @onready var lighting: CanvasModulate = $CanvasModulate
 
 func _ready() -> void:
@@ -16,24 +45,37 @@ func _ready() -> void:
 		GameManager.current_location = "street"
 		GameManager.current_title = "Rua principal"
 		GameManager.discover_location("Rua principal")
+		add_child(TOWN_TERRAIN_SCENE.instantiate())
+	elif GameManager.current_location == "beach":
+		add_child(BEACH_ENVIRONMENT_SCENE.instantiate())
 	_build_boundaries()
-	if exterior: _build_terrain()
 	_actors = Node2D.new()
 	_actors.name = "YSortedActors"
 	_actors.y_sort_enabled = true
 	add_child(_actors)
 	if exterior: _build_exterior_props()
+	elif GameManager.current_location == "beach": _build_beach_props()
 	_build_district_interactions()
 	_build_npcs()
 	var player: PlayerCharacter = PLAYER_SCENE.instantiate()
 	player.position = SaveManager.next_spawn
+	player.autosave_enabled = player_autosave_enabled
 	_actors.add_child(player)
 	add_child(HUD_SCENE.instantiate())
+	var collision_debug: CollisionDebugOverlay = COLLISION_DEBUG_SCENE.instantiate()
+	collision_debug.name = "CollisionDebugOverlay"
+	add_child(collision_debug)
+	collision_debug.set_enabled(collision_debug_mode)
 	queue_redraw()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		var overlay := get_node_or_null("CollisionDebugOverlay") as CollisionDebugOverlay
+		if overlay:
+			overlay.set_enabled(not overlay.visible)
+			get_viewport().set_input_as_handled()
+
 func _process(delta: float) -> void:
-	_wave += delta
-	if (exterior or GameManager.current_location == "beach") and fmod(_wave, 0.15) < delta: queue_redraw()
 	var shade := Color.WHITE
 	if GameManager.minute_of_day < 6 * 60 or GameManager.minute_of_day >= 20 * 60:
 		shade = Color(0.58, 0.65, 0.84)
@@ -46,136 +88,7 @@ func _process(delta: float) -> void:
 	lighting.color = shade
 
 func _draw() -> void:
-	if exterior: _draw_exterior()
-	else: _draw_interior()
-
-func _draw_exterior() -> void:
-	# Roads, curbs, sidewalk paving and zebra crossings.
-	_draw_road(Rect2(0, 290, 1280, 140), true)
-	_draw_road(Rect2(520, 0, 112, 720), false)
-	_draw_path(Rect2(0, 258, 1280, 32))
-	_draw_path(Rect2(0, 430, 1280, 34))
-	_draw_path(Rect2(490, 0, 30, 720))
-	_draw_path(Rect2(632, 0, 30, 720))
-	# Neighborhood homes and storefronts. Doors face the walkable sidewalk.
-	_building(Vector2(58, 78), Vector2(188, 150), "CASA", Color("d7b68a"), Color("76505b"), 151)
-	_building(Vector2(320, 78), Vector2(174, 150), "CAFÉ", Color("d8a872"), Color("76504b"), 413)
-	_building(Vector2(702, 78), Vector2(178, 150), "MERCADO", Color("c9bd8d"), Color("55756a"), 795)
-	_building(Vector2(970, 78), Vector2(228, 150), "FLORICULTURA", Color("d9c1a3"), Color("805574"), 1070)
-	_building(Vector2(72, 510), Vector2(178, 142), "RESIDÊNCIAS", Color("c9a9a0"), Color("596e88"), 158)
-	_building(Vector2(305, 510), Vector2(176, 142), "RESTAURANTE", Color("deb885"), Color("8c5146"), 393)
-	_building(Vector2(700, 510), Vector2(174, 142), "ARCADE", Color("ad9cba"), Color("4d527a"), 787)
-	_building(Vector2(966, 510), Vector2(72, 142), "YUNA", Color("d8b5a8"), Color("885e79"), 1002)
-	_building(Vector2(1046, 510), Vector2(72, 142), "REINA", Color("c7d1c2"), Color("607d7a"), 1082)
-	_building(Vector2(1126, 510), Vector2(72, 142), "AKIRA", Color("d9c693"), Color("6e6688"), 1162)
-	# Central plaza and shaded park.
-	draw_rect(Rect2(532, 176, 88, 82), Color("d4c49d"))
-	for i in range(5):
-		draw_rect(Rect2(539 + i * 16, 183, 12, 67), Color("dfd2b1" if i % 2 == 0 else "cbbb95"))
-	_draw_bench(Vector2(544, 214))
-	draw_rect(Rect2(800, 270, 412, 210), Color("5c9159"))
-	draw_rect(Rect2(808, 278, 396, 194), Color("71a768"))
-	_draw_path(Rect2(808, 350, 396, 25))
-	_draw_path(Rect2(974, 278, 24, 194))
-	_draw_bench(Vector2(1014, 389)); _draw_bench(Vector2(870, 374))
-	_draw_lamp(Vector2(523, 274)); _draw_lamp(Vector2(650, 448)); _draw_lamp(Vector2(284, 274)); _draw_lamp(Vector2(899, 474))
-	# Distant coastal edge and gently animated water at the far east.
-	draw_rect(Rect2(1210, 0, 70, 720), Color("d5c68e"))
-	draw_rect(Rect2(1220, 0, 60, 720), Color("4389a0"))
-	for y in range(12, 710, 28):
-		var shift := int(_wave * 9.0) % 18
-		draw_rect(Rect2(1228 + shift, y, 19, 2), Color("74b7bd"))
-		draw_rect(Rect2(1240 - shift / 2, y + 8, 13, 2), Color("367a95"))
-	# Street markings, planter beds, flowers and small litter details.
-	for x in range(22, 1280, 52): draw_rect(Rect2(x, 356, 27, 3), Color("e5d9a0"))
-	for p in [Vector2(275,265), Vector2(675,265), Vector2(910,465), Vector2(1150,465)]:
-		draw_rect(Rect2(p, Vector2(24, 7)), Color("896d50")); draw_rect(Rect2(p + Vector2(3,-5), Vector2(18,8)), Color("47784d"))
-	for p in [Vector2(38,274), Vector2(464,272), Vector2(914,272), Vector2(1168,271), Vector2(267,450), Vector2(473,450)]:
-		draw_rect(Rect2(p, Vector2(4,5)), Color("e7c674")); draw_rect(Rect2(p + Vector2(4,2), Vector2(3,3)), Color("db8e91"))
-
-func _draw_road(rect: Rect2, horizontal: bool) -> void:
-	draw_rect(rect, Color("59646c"))
-	if horizontal:
-		draw_rect(Rect2(rect.position.x, rect.position.y + 5, rect.size.x, 3), Color("6a7477"))
-		draw_rect(Rect2(rect.position.x, rect.end.y - 8, rect.size.x, 3), Color("505b63"))
-	else:
-		draw_rect(Rect2(rect.position.x + 5, rect.position.y, 3, rect.size.y), Color("6a7477"))
-		draw_rect(Rect2(rect.end.x - 8, rect.position.y, 3, rect.size.y), Color("505b63"))
-
-func _build_terrain() -> void:
-	var image := Image.create(TERRAIN_TILE_SIZE * TERRAIN_ATLAS_COLUMNS, TERRAIN_TILE_SIZE, false, Image.FORMAT_RGBA8)
-	var colors := [Color("6b9863"), Color("71a369"), Color("638e5d"), Color("759d67"), Color("59646c"), Color("c9bd9a"), Color("d5c68e"), Color("4389a0")]
-	for tile_id in range(TERRAIN_ATLAS_COLUMNS):
-		for py in range(TERRAIN_TILE_SIZE):
-			for px in range(TERRAIN_TILE_SIZE):
-				var color: Color = colors[tile_id]
-				var pattern := posmod(px * 7 + py * 11 + tile_id * 13, 23)
-				if tile_id < 4 and pattern < 3:
-					color = Color("82ad70") if pattern == 0 else Color("557e55")
-				elif tile_id == 4 and pattern == 0:
-					color = Color("626c72")
-				elif tile_id == 5 and (px == 0 or py == 0 or px == 8 or py == 8):
-					color = Color("b9ad8c")
-				elif tile_id == 6 and pattern < 2:
-					color = Color("e5d7a2")
-				elif tile_id == 7 and py % 5 == 1 and px % 7 < 4:
-					color = Color("74b7bd")
-				image.set_pixel(tile_id * TERRAIN_TILE_SIZE + px, py, color)
-	var atlas := TileSetAtlasSource.new()
-	atlas.texture = ImageTexture.create_from_image(image)
-	atlas.texture_region_size = Vector2i(TERRAIN_TILE_SIZE, TERRAIN_TILE_SIZE)
-	for tile_id in range(TERRAIN_ATLAS_COLUMNS): atlas.create_tile(Vector2i(tile_id, 0))
-	var terrain_set := TileSet.new()
-	terrain_set.tile_size = Vector2i(TERRAIN_TILE_SIZE, TERRAIN_TILE_SIZE)
-	terrain_set.add_source(atlas, 0)
-	var terrain := TileMapLayer.new()
-	terrain.name = "DistrictTerrain"
-	terrain.tile_set = terrain_set
-	terrain.z_index = -10
-	add_child(terrain)
-	for cy in range(int(MAP_SIZE.y / TERRAIN_TILE_SIZE)):
-		for cx in range(int(MAP_SIZE.x / TERRAIN_TILE_SIZE)):
-			var tile_id := posmod(cx * 3 + cy * 5, 4)
-			if (cy >= 18 and cy < 27) or (cx >= 32 and cx < 40): tile_id = 4
-			if (cy >= 16 and cy < 19) or (cy >= 27 and cy < 29) or (cx >= 30 and cx < 32) or (cx >= 40 and cx < 42): tile_id = 5
-			if cx >= 75: tile_id = 6
-			if cx >= 76: tile_id = 7
-			if cx >= 50 and cx < 76 and cy >= 17 and cy < 30: tile_id = posmod(cx + cy, 4)
-			terrain.set_cell(Vector2i(cx, cy), 0, Vector2i(tile_id, 0))
-
-func _draw_path(rect: Rect2) -> void:
-	draw_rect(rect, Color("c9bd9a"))
-	if rect.size.x > rect.size.y:
-		for x in range(int(rect.position.x), int(rect.end.x), 32): draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), Color("b9ad8c"), 1)
-	else:
-		for y in range(int(rect.position.y), int(rect.end.y), 26): draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), Color("b9ad8c"), 1)
-
-func _building(pos: Vector2, size: Vector2, sign_text: String, wall: Color, roof: Color, door_x: float) -> void:
-	# Shadow, roof tiers, masonry, windows, awning, door and sign.
-	draw_rect(Rect2(pos + Vector2(5, 8), size), Color(0.15, 0.19, 0.16, 0.28))
-	draw_rect(Rect2(pos - Vector2(6, 12), Vector2(size.x + 12, 27)), roof.darkened(0.17))
-	draw_rect(Rect2(pos - Vector2(2, 9), Vector2(size.x + 4, 21)), roof)
-	draw_rect(Rect2(pos, size), wall)
-	draw_rect(Rect2(pos.x, pos.y + size.y - 13, size.x, 13), wall.darkened(0.12))
-	for wx in [pos.x + 20, pos.x + size.x - 53]:
-		draw_rect(Rect2(wx, pos.y + 37, 34, 38), Color("425d63"))
-		draw_rect(Rect2(wx + 3, pos.y + 40, 28, 32), Color("9dc4c1"))
-		draw_rect(Rect2(wx + 15, pos.y + 40, 3, 32), Color("e1d1a5"))
-		draw_rect(Rect2(wx + 3, pos.y + 54, 28, 3), Color("e1d1a5"))
-	# Shop awning and painted timber fascia.
-	draw_rect(Rect2(pos.x + 9, pos.y + 82, size.x - 18, 14), roof.darkened(0.03))
-	for x in range(int(pos.x + 10), int(pos.x + size.x - 12), 17): draw_rect(Rect2(x, pos.y + 82, 8, 14), Color("f0d8ad"))
-	draw_rect(Rect2(pos.x + 12, pos.y + 19, size.x - 24, 13), roof.lightened(0.12))
-	# A visible doorway with a tiled stoop and lit transom.
-	draw_rect(Rect2(door_x - 15, pos.y + size.y - 58, 30, 58), Color("493e3a"))
-	draw_rect(Rect2(door_x - 11, pos.y + size.y - 54, 22, 54), Color("895f48"))
-	draw_rect(Rect2(door_x - 7, pos.y + size.y - 49, 14, 16), Color("9dc4bd"))
-	draw_rect(Rect2(door_x + 6, pos.y + size.y - 29, 2, 2), Color("efca70"))
-	draw_rect(Rect2(door_x - 19, pos.y + size.y, 38, 5), Color("b7aa8b"))
-	draw_rect(Rect2(pos.x + size.x / 2 - 34, pos.y + 19, 68, 13), Color("483f3a"))
-	# Pixel lettering is represented by luminous sign blocks.
-	for i in range(min(8, sign_text.length())):
-		draw_rect(Rect2(pos.x + size.x / 2 - 27 + i * 7, pos.y + 23, 4, 5), Color("f3d69a"))
+	if not exterior and GameManager.current_location != "beach": _draw_interior()
 
 func _draw_tree(p: Vector2) -> void:
 	draw_rect(Rect2(p + Vector2(8, 18), Vector2(9, 20)), Color("70543b"))
@@ -185,30 +98,58 @@ func _draw_tree(p: Vector2) -> void:
 	draw_rect(Rect2(p + Vector2(2, 13), Vector2(7, 5)), Color("5c9252"))
 
 func _build_exterior_props() -> void:
-	for p in [Vector2(548, 157), Vector2(605, 157), Vector2(842,310), Vector2(908,317), Vector2(1052,310), Vector2(1153,318), Vector2(841,420), Vector2(1152,425), Vector2(914,445), Vector2(1095,438)]:
+	for p in [Vector2(540, 219), Vector2(620, 219), Vector2(824, 320), Vector2(1180, 320), Vector2(824, 446), Vector2(1180, 446), Vector2(912, 304), Vector2(1130, 456)]:
 		var tree: Node2D = TREE_SCENE.instantiate()
-		tree.position = Vector2(p.x + 13, p.y + 38)
+		tree.position = p
 		_actors.add_child(tree)
-	for building in [
-		[Vector2(58,78), Vector2(188,150), Color("d7b68a"), Color("76505b"), 151.0],
-		[Vector2(320,78), Vector2(174,150), Color("d8a872"), Color("76504b"), 413.0],
-		[Vector2(702,78), Vector2(178,150), Color("c9bd8d"), Color("55756a"), 795.0],
-		[Vector2(970,78), Vector2(228,150), Color("d9c1a3"), Color("805574"), 1070.0],
-		[Vector2(72,510), Vector2(178,142), Color("c9a9a0"), Color("596e88"), 158.0],
-		[Vector2(305,510), Vector2(176,142), Color("deb885"), Color("8c5146"), 393.0],
-		[Vector2(700,510), Vector2(174,142), Color("ad9cba"), Color("4d527a"), 787.0],
-		[Vector2(966,510), Vector2(72,142), Color("d8b5a8"), Color("885e79"), 1002.0],
-		[Vector2(1046,510), Vector2(72,142), Color("c7d1c2"), Color("607d7a"), 1082.0],
-		[Vector2(1126,510), Vector2(72,142), Color("d9c693"), Color("6e6688"), 1162.0]
-	]:
-		var front := PixelBuildingFront.new()
-		front.building_width = building[1].x
-		front.building_height = building[1].y
-		front.door_offset = building[4] - (building[0].x + building[1].x / 2.0)
-		front.wall_color = building[2]
-		front.roof_color = building[3]
-		front.position = building[0] + Vector2(building[1].x / 2.0, building[1].y)
-		_actors.add_child(front)
+	for p in [Vector2(870, 314), Vector2(1080, 306), Vector2(1162, 346), Vector2(860, 452), Vector2(1110, 451)]:
+		_spawn_environment_prop("shrub", p)
+	for p in [Vector2(870, 300), Vector2(1056, 300), Vector2(1155, 438), Vector2(280, 276), Vector2(676, 465)]:
+		_spawn_environment_prop("flowers", p)
+	for p in [Vector2(870, 402), Vector2(1030, 399), Vector2(900, 454)]:
+		_spawn_environment_prop("bench", p)
+	for p in [Vector2(278, 282), Vector2(460, 282), Vector2(685, 466), Vector2(770, 466)]:
+		_spawn_environment_prop("lamp", p)
+	for p in [Vector2(299, 278), Vector2(756, 462), Vector2(1160, 390)]:
+		_spawn_environment_prop("bin", p)
+	for p in [Vector2(494, 276), Vector2(764, 454)]:
+		_spawn_environment_prop("sign", p)
+	for p in [Vector2(858, 289), Vector2(906, 289), Vector2(1023, 289), Vector2(1071, 289), Vector2(1119, 289), Vector2(870, 467), Vector2(918, 467), Vector2(966, 467), Vector2(1088, 467), Vector2(1136, 467)]:
+		_spawn_environment_prop("fence", p)
+	_spawn_environment_prop("fountain", Vector2(584, 244))
+	_spawn_environment_prop("mailbox", Vector2(233, 224))
+	_spawn_environment_prop("hydrant", Vector2(486, 427))
+	_spawn_environment_prop("car", Vector2(460, 490))
+	_spawn_environment_prop("sign", Vector2(1212, 340))
+	var building_specs := [
+		["protagonist_house", Vector2(58, 78), "Entrar em casa", "Casa do protagonista", "Um lugar seguro para descansar.", "res://scenes/world/starting_house.tscn", Vector2(190, 205)],
+		["cafe", Vector2(320, 78), "Entrar no café", "Café da Esquina", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["market", Vector2(702, 78), "Entrar no mercado", "Mercado do Bairro", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["florist", Vector2(970, 78), "Entrar na floricultura", "Floricultura", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["residential", Vector2(72, 510), "Visitar residência", "Distrito residencial", "", "res://scenes/world/interior.tscn", Vector2(320, 300)],
+		["restaurant", Vector2(305, 510), "Entrar no restaurante", "Restaurante", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["arcade", Vector2(700, 510), "Entrar no fliperama", "Distrito de entretenimento", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["yuna_house", Vector2(966, 510), "Entrar na casa da Yuna", "Casa da Yuna", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["reina_house", Vector2(1046, 510), "Entrar na casa da Reina", "Casa da Reina", "", "res://scenes/world/interior.tscn", Vector2(320, 285)],
+		["akira_house", Vector2(1126, 510), "Entrar na casa da Akira", "Casa da Akira", "", "res://scenes/world/interior.tscn", Vector2(320, 285)]
+	]
+	_building_entries.clear()
+	for spec in building_specs:
+		var building_id: String = spec[0]
+		var facade := BUILDING_SCENES[building_id].instantiate() as PixelBuildingInstance
+		facade.position = spec[1] + Vector2(facade.building_size.x / 2.0, facade.building_size.y)
+		_actors.add_child(facade)
+		_building_entries.append({"facade": facade, "prompt": spec[2], "title": spec[3], "description": spec[4], "destination": spec[5], "spawn": spec[6]})
+
+func _build_beach_props() -> void:
+	_spawn_environment_prop("parasol", Vector2(168, 260))
+	_spawn_environment_prop("bench", Vector2(462, 278))
+	_spawn_environment_prop("sign", Vector2(528, 254))
+
+func _spawn_environment_prop(prop_id: String, at: Vector2) -> void:
+	var prop := PROP_SCENES[prop_id].instantiate() as EnvironmentProp
+	prop.position = at
+	_actors.add_child(prop)
 
 func _draw_bench(p: Vector2) -> void:
 	draw_rect(Rect2(p, Vector2(35, 4)), Color("855c3d"))
@@ -216,18 +157,12 @@ func _draw_bench(p: Vector2) -> void:
 	draw_rect(Rect2(p + Vector2(4, 10), Vector2(3, 8)), Color("554a40"))
 	draw_rect(Rect2(p + Vector2(29, 10), Vector2(3, 8)), Color("554a40"))
 
-func _draw_lamp(p: Vector2) -> void:
-	draw_rect(Rect2(p + Vector2(8, 0), Vector2(3, 35)), Color("465158"))
-	draw_rect(Rect2(p + Vector2(3, -4), Vector2(13, 6)), Color("d7c58b"))
-	if GameManager.minute_of_day >= 19 * 60 or GameManager.minute_of_day < 6 * 60: draw_rect(Rect2(p + Vector2(1, -6), Vector2(17, 10)), Color(1.0, 0.83, 0.48, 0.24))
-
 func _draw_interior() -> void:
 	var loc := GameManager.current_location
 	var floor_color := Color("725a47")
 	if loc == "cafe": floor_color = Color("866348")
 	elif loc == "shop": floor_color = Color("76634a")
 	elif loc == "park": floor_color = Color("668454")
-	elif loc == "beach": floor_color = Color("4291a0")
 	draw_rect(Rect2(0, 0, 640, 360), floor_color)
 	# Plank or tile pattern, clear wall trim and room zones.
 	for y in range(48, 340, 24): draw_line(Vector2(30, y), Vector2(610, y), Color(0.88, 0.76, 0.59, 0.24), 1)
@@ -241,7 +176,6 @@ func _draw_interior() -> void:
 		"park": _draw_park_interior()
 		"restaurant": _draw_restaurant_interior()
 		"entertainment": _draw_arcade_interior()
-		"beach": _draw_beach_interior()
 		"residential": _draw_residential_interior()
 		"heroines", "heroine_yuna", "heroine_reina", "heroine_akira": _draw_heroines_interior()
 		_: _draw_house_interior()
@@ -285,16 +219,6 @@ func _draw_arcade_interior() -> void:
 		draw_rect(Rect2(x + 23, 139, 17, 6), Color("e4c37b")); draw_rect(Rect2(x + 12, 195, 42, 10), Color("26263c"))
 	draw_rect(Rect2(102, 242, 436, 27), Color("51415e")); draw_rect(Rect2(108, 236, 424, 8), Color("d48e93"))
 
-func _draw_beach_interior() -> void:
-	draw_rect(Rect2(40, 42, 560, 276), Color("4291a0"))
-	for y in range(52, 310, 20):
-		var offset := int(_wave * 8.0) % 20
-		for x in range(54 + offset, 596, 54):
-			draw_rect(Rect2(x, y, 24, 2), Color("9bd0c5")); draw_rect(Rect2(x + 10, y + 5, 16, 2), Color("367a92"))
-	draw_rect(Rect2(40, 220, 560, 98), Color("d7c28b"))
-	draw_rect(Rect2(82, 93, 8, 140), Color("725340")); draw_rect(Rect2(50, 89, 76, 9), Color("d7837e"))
-	_draw_bench(Vector2(392, 255)); draw_rect(Rect2(487, 102, 49, 46), Color("fff0ac"))
-
 func _draw_restaurant_interior() -> void:
 	draw_rect(Rect2(62, 48, 516, 35), Color("693f3b")); draw_rect(Rect2(76, 56, 486, 18), Color("e0c18d"))
 	_draw_table(Vector2(104, 130)); _draw_table(Vector2(238, 130)); _draw_table(Vector2(372, 130)); _draw_table(Vector2(104, 227)); _draw_table(Vector2(238, 227)); _draw_table(Vector2(372, 227))
@@ -317,24 +241,69 @@ func _build_boundaries() -> void:
 	if exterior:
 		_create_wall(Vector2(MAP_SIZE.x / 2, -8), Vector2(MAP_SIZE.x, 16)); _create_wall(Vector2(MAP_SIZE.x / 2, MAP_SIZE.y + 8), Vector2(MAP_SIZE.x, 16))
 		_create_wall(Vector2(-8, MAP_SIZE.y / 2), Vector2(16, MAP_SIZE.y)); _create_wall(Vector2(MAP_SIZE.x + 8, MAP_SIZE.y / 2), Vector2(16, MAP_SIZE.y))
-		# Building perimeter walls with unobstructed, door-sized gaps.
-		for spec in [[58,78,188,150,151],[320,78,174,150,413],[702,78,178,150,795],[970,78,228,150,1070],[72,510,178,142,158],[305,510,176,142,393],[700,510,174,142,787],[966,510,72,142,1002],[1046,510,72,142,1082],[1126,510,72,142,1162]]:
-			_building_collision(float(spec[0]), float(spec[1]), float(spec[2]), float(spec[3]), float(spec[4]))
+	elif GameManager.current_location == "beach":
+		# The beach is an open shoreline, not a walled room. Water is blocked by
+		# BeachEnvironment; only the dry map edges need boundary colliders.
+		_create_wall(Vector2(-8, 184), Vector2(16, 368))
+		_create_wall(Vector2(648, 184), Vector2(16, 368))
+		_create_wall(Vector2(320, 376), Vector2(640, 16))
 	else:
-		_create_wall(Vector2(320, 16), Vector2(600, 32)); _create_wall(Vector2(16, 180), Vector2(32, 280)); _create_wall(Vector2(624, 180), Vector2(32, 280))
-		_create_wall(Vector2(150, 344), Vector2(260, 32)); _create_wall(Vector2(490, 344), Vector2(260, 32))
-		if GameManager.current_location == "house":
-			_create_wall(Vector2(225, 96), Vector2(12, 112)); _create_wall(Vector2(225, 285), Vector2(12, 102)); _create_wall(Vector2(425, 92), Vector2(12, 104)); _create_wall(Vector2(425, 284), Vector2(12, 104)); _create_wall(Vector2(320, 118), Vector2(190, 10)); _create_wall(Vector2(255, 246), Vector2(60, 10)); _create_wall(Vector2(385, 246), Vector2(60, 10))
-		else:
-			_create_wall(Vector2(320, 34), Vector2(575, 12)); _create_wall(Vector2(42, 180), Vector2(12, 260)); _create_wall(Vector2(598, 180), Vector2(12, 260))
+		# Match the visible room shell (x=25..615, y=24..336). The two
+		# bottom segments leave the 42 px doorway clear.
+		_create_wall(Vector2(320, 33), Vector2(590, 18))
+		_create_wall(Vector2(32, 180), Vector2(14, 294))
+		_create_wall(Vector2(608, 180), Vector2(14, 294))
+		_create_wall(Vector2(162, 327), Vector2(274, 18))
+		_create_wall(Vector2(478, 327), Vector2(274, 18))
+		_build_furniture_collisions()
 
-func _building_collision(x: float, y: float, w: float, h: float, door_x: float) -> void:
-	_create_wall(Vector2(x + w / 2, y + (h - 57) / 2), Vector2(w, h - 57))
-	_create_wall(Vector2(x + (door_x - x - 16) / 2, y + h - 29), Vector2(door_x - x - 16, 58))
-	_create_wall(Vector2(door_x + 16 + (x + w - door_x - 16) / 2, y + h - 29), Vector2(x + w - door_x - 16, 58))
+func _build_furniture_collisions() -> void:
+	var loc := GameManager.current_location
+	match loc:
+		"house":
+			_create_wall(Vector2(117, 219), Vector2(100, 16))
+			_create_wall(Vector2(192, 123), Vector2(40, 8))
+			_create_wall(Vector2(276, 104), Vector2(44, 28))
+			_create_wall(Vector2(326, 214), Vector2(124, 20))
+			_create_wall(Vector2(523, 92), Vector2(125, 8))
+			_create_wall(Vector2(574, 170), Vector2(37, 81))
+		"cafe":
+			_create_wall(Vector2(129, 166), Vector2(114, 14))
+			for table in [Vector2(247, 135), Vector2(382, 135), Vector2(247, 232), Vector2(382, 232)]:
+				_create_wall(table + Vector2(22, 16), Vector2(38, 13))
+			_create_wall(Vector2(523, 180), Vector2(110, 150))
+		"shop":
+			for shelf_x in range(78, 560, 96):
+				_create_wall(Vector2(float(shelf_x) + 38.0, 137), Vector2(76, 86))
+			_create_wall(Vector2(319, 244), Vector2(310, 39))
+		"restaurant":
+			for table in [Vector2(104, 130), Vector2(238, 130), Vector2(372, 130), Vector2(104, 227), Vector2(238, 227), Vector2(372, 227)]:
+				_create_wall(table + Vector2(22, 16), Vector2(38, 13))
+			_create_wall(Vector2(534, 235), Vector2(83, 28))
+		"entertainment":
+			for i in range(5):
+				_create_wall(Vector2(109.0 + i * 96.0, 138), Vector2(62, 126))
+			_create_wall(Vector2(320, 259), Vector2(436, 15))
+		"park":
+			for tree_foot in [Vector2(113, 104), Vector2(505, 100), Vector2(128, 258), Vector2(493, 256)]:
+				_create_wall(tree_foot, Vector2(10, 12))
+			for bench_foot in [Vector2(208, 214), Vector2(400, 129)]:
+				_create_wall(bench_foot, Vector2(30, 8))
+		"residential":
+			_create_wall(Vector2(238, 236), Vector2(130, 30))
+			_create_wall(Vector2(452, 225), Vector2(97, 22))
+			_create_wall(Vector2(323, 281), Vector2(38, 13))
+		"heroine_yuna", "heroine_reina", "heroine_akira", "heroines":
+			_create_wall(Vector2(180, 262), Vector2(190, 50))
+			_create_wall(Vector2(446, 143), Vector2(119, 22))
+			_create_wall(Vector2(352, 250), Vector2(38, 13))
+			_create_wall(Vector2(496, 275), Vector2(41, 12))
 
 func _create_wall(at: Vector2, size: Vector2) -> void:
-	var body := StaticBody2D.new(); body.position = at
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	var body := StaticBody2D.new(); body.position = at; body.collision_layer = 1; body.collision_mask = 0
+	body.add_to_group("world_collision")
 	var shape := CollisionShape2D.new(); var rectangle := RectangleShape2D.new(); rectangle.size = size; shape.shape = rectangle
 	body.add_child(shape); add_child(body)
 
@@ -353,36 +322,30 @@ func _add_interactable(at: Vector2, text: String, action: String, title: String,
 func _build_district_interactions() -> void:
 	if not exterior:
 		if GameManager.current_location == "house":
-			_add_interactable(Vector2(117, 159), "Dormir até amanhã", "sleep", "Descanso", "Você dormiu bem. Um novo dia começa.", "", Vector2.ZERO, 30.0)
-			_add_interactable(Vector2(276, 104), "Ligar a televisão", "dialogue", "Televisão", "As notícias locais falam sobre a inauguração da praça.")
-			_add_interactable(Vector2(180, 115), "Usar o computador", "dialogue", "Computador", "Sua caixa de entrada está vazia. Talvez alguém escreva em breve.")
+			_add_interactable(Vector2(190, 205), "Dormir até amanhã", "sleep", "Descanso", "Você dormiu bem. Um novo dia começa.", "", Vector2.ZERO, 30.0)
+			_add_interactable(Vector2(305, 133), "Ligar a televisão", "dialogue", "Televisão", "As notícias locais falam sobre a inauguração da praça.")
+			_add_interactable(Vector2(180, 143), "Usar o computador", "dialogue", "Computador", "Sua caixa de entrada está vazia. Talvez alguém escreva em breve.")
 		elif GameManager.current_location == "shop":
 			var shop_id := "florist" if GameManager.current_title == "Floricultura" else "market"
-			_add_interactable(Vector2(320, 229), "Comprar ou vender itens", "shop_" + shop_id, "Caixa", "Browse the shop inventory.")
-			if shop_id == "market": _add_interactable(Vector2(180, 229), "Trabalhar um turno", "job_market_shift", "Turno no mercado", "Complete a part-time shift for pay.")
+			_add_interactable(Vector2(320, 281), "Comprar ou vender itens", "shop_" + shop_id, "Caixa", "Browse the shop inventory.")
+			if shop_id == "market": _add_interactable(Vector2(180, 281), "Trabalhar um turno", "job_market_shift", "Turno no mercado", "Complete a part-time shift for pay.")
 		elif GameManager.current_location == "cafe":
-			_add_interactable(Vector2(522, 219), "Comprar itens", "shop_cafe", "Balcão do café", "Browse café items.")
+			_add_interactable(Vector2(522, 276), "Comprar itens", "shop_cafe", "Balcão do café", "Browse café items.")
 			_add_interactable(Vector2(180, 229), "Ajudar no café", "job_cafe_shift", "Turno no café", "Complete a part-time shift for pay.")
 		elif GameManager.current_location == "restaurant":
 			_add_interactable(Vector2(320, 229), "Consultar o cardápio", "dialogue", "Cardápio", "Prato do dia: peixe grelhado com legumes da estação.")
 		elif GameManager.current_location == "entertainment":
-			_add_interactable(Vector2(111, 157), "Jogar no fliperama", "dialogue", "Fliperama", "A máquina acende e começa uma partida. Os recordes ainda estão em aberto.")
+			_add_interactable(Vector2(151, 220), "Jogar no fliperama", "dialogue", "Fliperama", "A máquina acende e começa uma partida. Os recordes ainda estão em aberto.")
 		elif GameManager.current_location.begins_with("heroine_"):
-			_add_interactable(Vector2(427, 128), "Olhar as fotografias", "dialogue", "Fotografias", "Uma coleção de lembranças de família cobre a parede.")
+			_add_interactable(Vector2(530, 177), "Olhar as fotografias", "dialogue", "Fotografias", "Uma coleção de lembranças de família cobre a parede.")
 		elif GameManager.current_location == "beach":
 			_add_interactable(Vector2(412, 257), "Descansar à beira-mar", "dialogue", "Praia", "O som das ondas acompanha o fim da tarde.")
 		_add_interactable(Vector2(320, 303), "Sair para a rua", "travel", "Rua principal", "", "res://scenes/world/test_street.tscn", Vector2(168, 260))
 		return
-	_add_interactable(Vector2(151, 223), "Entrar em casa", "travel", "Casa do protagonista", "Um lugar seguro para descansar.", "res://scenes/world/starting_house.tscn", Vector2(548, 188))
-	_add_interactable(Vector2(413, 223), "Entrar no café", "travel", "Café da Esquina", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(795, 223), "Entrar no mercado", "travel", "Mercado do Bairro", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(1070, 223), "Entrar na floricultura", "travel", "Floricultura", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(158, 652), "Visitar residência", "travel", "Distrito residencial", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(393, 652), "Entrar no restaurante", "travel", "Restaurante", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(787, 652), "Entrar no fliperama", "travel", "Distrito de entretenimento", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(1002, 652), "Entrar na casa da Yuna", "travel", "Casa da Yuna", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(1082, 652), "Entrar na casa da Reina", "travel", "Casa da Reina", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
-	_add_interactable(Vector2(1162, 652), "Entrar na casa da Akira", "travel", "Casa da Akira", "", "res://scenes/world/interior.tscn", Vector2(320, 285))
+	for entry in _building_entries:
+		var facade := entry["facade"] as PixelBuildingInstance
+		var doorway := facade.get_node("Doorway") as Marker2D
+		_add_interactable(doorway.global_position, entry["prompt"], "travel", entry["title"], entry["description"], entry["destination"], entry["spawn"])
 	_add_interactable(Vector2(584, 208), "Conhecer a praça", "dialogue", "Praça da Cidade", "O coração do bairro: caminhos tranquilos, bancos e árvores antigas.")
 	_add_interactable(Vector2(1005, 370), "Sentar no banco", "dialogue", "Parque", "O parque está aberto. Um bom lugar para encontrar os moradores.")
 	_add_interactable(Vector2(572, 242), "Ler o quadro de avisos", "dialogue", "Quadro de avisos", "Uma atividade comunitária será anunciada aqui. Conheça os moradores da cidade para descobrir mais.")

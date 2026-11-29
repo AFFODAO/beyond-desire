@@ -140,8 +140,9 @@ func _add_entry_card(entry: Dictionary) -> void:
 	button.add_child(content)
 	var image := TextureRect.new()
 	image.custom_minimum_size = Vector2(160, 72)
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if str(entry.type) == "character" else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var image_path := str(entry.thumbnail) if bool(entry.unlocked) else PLACEHOLDER_THUMB
 	image.texture = load(image_path) as Texture2D
 	content.add_child(image)
@@ -199,7 +200,8 @@ func _open_entry(entry: Dictionary) -> void:
 	root.add_child(scroll)
 	viewer_image = TextureRect.new()
 	viewer_image.texture = load(str(entry.texture)) as Texture2D
-	viewer_image.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	viewer_image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	viewer_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	viewer_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	viewer_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	viewer_image.custom_minimum_size = Vector2(500, 230)

@@ -128,8 +128,9 @@ func _render_overview() -> void:
 	body_box.add_child(row)
 	var portrait := TextureRect.new()
 	portrait.custom_minimum_size = Vector2(132, 178)
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture = load(str(data.get("portrait_texture_path", ""))) as Texture2D
 	row.add_child(portrait)
 	var details := VBoxContainer.new()
@@ -357,8 +358,9 @@ func _render_gallery() -> void:
 		card.add_child(row)
 		var portrait := TextureRect.new()
 		portrait.custom_minimum_size = Vector2(76, 92)
+		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.texture = load(str(data.get("portrait_texture_path", ""))) as Texture2D
 		row.add_child(portrait)
 		var details := VBoxContainer.new()

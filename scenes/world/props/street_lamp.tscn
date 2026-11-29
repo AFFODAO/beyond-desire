@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/props/environment_prop_root.tscn" id="1_root"]
+
+[node name="StreetLamp" instance=ExtResource("1_root")]
+prop_id = "street_lamp"
+sprite_region = Rect2(0, 0, 16, 48)
+collision_size = Vector2(6, 6)
+collision_offset = Vector2(0, -3)

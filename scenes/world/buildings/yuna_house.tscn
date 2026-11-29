@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
+[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/yuna_house.png" id="2_art"]
+
+[node name="YunaHouse" instance=ExtResource("1_root")]
+building_id = "yuna_house"
+display_name = "Casa da Yuna"
+building_size = Vector2(72, 142)
+facade_texture = ExtResource("2_art")
+entrance_offset = 0

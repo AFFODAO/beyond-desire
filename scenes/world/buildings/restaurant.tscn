@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/buildings/building_root.tscn" id="1_root"]
+[ext_resource type="Texture2D" path="res://assets/world/buildings/processed/restaurant.png" id="2_art"]
+
+[node name="Restaurant" instance=ExtResource("1_root")]
+building_id = "restaurant"
+display_name = "Restaurante"
+building_size = Vector2(176, 142)
+facade_texture = ExtResource("2_art")
+entrance_offset = 1

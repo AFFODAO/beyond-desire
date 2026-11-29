@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/building_instance.gd" id="1_script"]
+
+[node name="BuildingRoot" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Facade" type="Sprite2D" parent="."]
+texture_filter = 1
+
+[node name="Doorway" type="Marker2D" parent="."]
+
+[node name="CollisionBody" type="StaticBody2D" parent="."]
+
+[node name="TopWall" type="CollisionShape2D" parent="CollisionBody"]
+
+[node name="LeftWall" type="CollisionShape2D" parent="CollisionBody"]
+
+[node name="RightWall" type="CollisionShape2D" parent="CollisionBody"]
